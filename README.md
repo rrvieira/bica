@@ -62,6 +62,8 @@ For example:
 
 [`cmd/sample/sections`](cmd/sample/sections) has a section of every kind, and `/docs` (or `GET /api/openapi.json`) every field. The answer is the section as kept, and `warnings` by field for the files that couldn't be fetched, which keep their address. A section with problems is refused with `422` and `problems` by field, e.g. `{"items[3].author.handle": "Required"}`.
 
+Populators written in Go can use the client generated from the contract, `github.com/rrvieira/bica/api` (`api.NewClientWithResponses`), as [`cmd/sample`](cmd/sample) does. For other languages, `openapi.json` generates one with the usual tools.
+
 Images and videos are fetched from their `http(s)://` addresses: JPEG, PNG, GIF, WebP, AVIF, MP4, WebM and QuickTime, up to 100 MB each. A file Bica can't fetch itself, one behind a sign-in say, is sent to `POST /api/media` first, its type as `Content-Type`; the `url` it answers with goes in the section.
 
 The rest of the API:
@@ -73,6 +75,9 @@ The rest of the API:
 | `DELETE /api/digests/{date}/sections/{key}` | Deletes a section                                        |
 | `GET /api/digests`                          | The days kept, latest first, with their sections' titles |
 | `GET /api/status`                           | Today, the latest day, how many are kept and their media |
+| `GET /api/settings`, `PUT /api/settings`    | How many days are kept                                   |
+| `GET /api/openapi.json`                     | The API's description, which `/docs` shows               |
+| `GET /api/health`                           | `ok` while Bica runs                                     |
 
 ## Getting started
 
@@ -118,13 +123,16 @@ Only how Bica runs is set with environment variables:
 It needs Go and Node. `make` lists the tasks:
 
 ```console
-make run      # build and run at http://localhost:7883, configured by .env (see .env.example)
-make dev      # the same, with a live-reloading UI at http://localhost:5173
-make sample   # fill today's digest of the Bica running at :7883 with made-up sections
-make check    # the Go tests, go vet, gofmt, golangci-lint, and the UI's type check and lint
-make image    # the Docker image, into the local Docker
+make run        # build and run at http://localhost:7883, configured by .env (see .env.example)
+make dev        # the same, with a live-reloading UI at http://localhost:5173
+make sample     # fill today's digest of the Bica running at :7883 with made-up sections
+make generate   # regenerate the code of the contract, api/openapi.json
+make check      # that check, the Go tests, go vet, gofmt, golangci-lint, and the UI's type check and lint
+make image      # the Docker image, into the local Docker
 go test -v -run TestEndToEnd ./cmd/bica    # the whole app against a fake CDN
 ```
+
+The API is spec-first: [`api/openapi.json`](api/openapi.json) is the contract, and `make generate` makes from it the server's routes and types and a Go client ([oapi-codegen](https://github.com/oapi-codegen/oapi-codegen)), and the page's types ([swagger-typescript-api](https://github.com/acacode/swagger-typescript-api)). The generated files are committed, and `make check` fails when they aren't the contract's. A change to the API starts in `openapi.json`.
 
 ## License
 
