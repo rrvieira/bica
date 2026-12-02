@@ -1,0 +1,1382 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Bica",
+    "version": "1.0",
+    "summary": "A daily news digest, whose sections populators send.",
+    "description": "Bica keeps each day's digest of the news, which populators (scripts or LLM agents) send it section by section, and shows it on its web page, each section laid out as its source does.\n\n- **Sending a section** (`PUT /api/digests/{date}/sections/{key}`) replaces the one of that key on that day, so sending it again is safe.\n- **Files:** Bica fetches every image and video a section shows and keeps it, since the sources' addresses expire. A file it can't fetch keeps its address, and the answer warns about it. A file Bica can't reach, one behind a sign-in say, is sent to `POST /api/media` first, and the section gives the `url` it answers with.\n- **Problems** are told by the JSON path of each field, e.g. `items[3].author.handle`, all at once: fix them and send the section again.\n- **Times** are RFC 3339, e.g. `2026-12-02T06:30:00Z`. Text fields said to be Markdown take paragraphs separated by blank lines, `**bold**`, `*italics*`, `[links](https://…)`, `> quotes` and `- lists`; the others are plain text, whose line breaks are kept and whose addresses become links.\n\nThere is no authentication: Bica is meant for a local network."
+  },
+  "tags": [
+    {
+      "name": "Sections",
+      "description": "What populators send: each day's sections."
+    },
+    {
+      "name": "Media",
+      "description": "The images and videos sections show."
+    },
+    {
+      "name": "Digests",
+      "description": "The days kept, as the web page reads them."
+    },
+    {
+      "name": "Settings",
+      "description": "How long digests are kept."
+    },
+    {
+      "name": "Service",
+      "description": "Bica itself."
+    }
+  ],
+  "paths": {
+    "/api/digests/{date}/sections/{key}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Date"
+        },
+        {
+          "$ref": "#/components/parameters/Key"
+        }
+      ],
+      "put": {
+        "operationId": "putSection",
+        "tags": [
+          "Sections"
+        ],
+        "summary": "Send a section",
+        "description": "Checks the section, fetches the files it shows, and keeps it in place of the one of that key on that day, if any. It answers once the files are fetched, which may take a while: allow a few minutes. Fields not in the schema are refused, so that a misspelled one doesn't go unnoticed. The date may be up to tomorrow.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SectionInput"
+              },
+              "examples": {
+                "x": {
+                  "summary": "A section of one tweet",
+                  "value": {
+                    "title": "X",
+                    "order": 40,
+                    "items": [
+                      {
+                        "type": "tweet",
+                        "author": {
+                          "handle": "someone",
+                          "name": "Someone",
+                          "avatar": "https://example.com/avatar.jpg",
+                          "verified": true
+                        },
+                        "text": "Rain until Thursday. #weather",
+                        "media": [
+                          {
+                            "url": "https://example.com/photo.jpg"
+                          }
+                        ],
+                        "url": "https://x.com/someone/status/1",
+                        "createdAt": "2026-12-02T06:30:00Z",
+                        "likes": 1220
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The section, as kept, and the files that couldn't be fetched.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PutResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/NotJSON"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problems"
+          }
+        }
+      },
+      "get": {
+        "operationId": "getSection",
+        "tags": [
+          "Sections"
+        ],
+        "summary": "Get a section",
+        "responses": {
+          "200": {
+            "description": "The section.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Section"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteSection",
+        "tags": [
+          "Sections"
+        ],
+        "summary": "Delete a section",
+        "description": "Its files are deleted with the next clean-up, a day later at least, unless another section shows them.",
+        "responses": {
+          "204": {
+            "description": "Deleted."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/media": {
+      "post": {
+        "operationId": "uploadMedia",
+        "tags": [
+          "Media"
+        ],
+        "summary": "Send a file",
+        "description": "Keeps an image or a video Bica can't fetch itself, for a section to show it by the `url` this answers with. Its type is told by its content: the `Content-Type` is only trusted for AVIF and QuickTime. A file sent twice is kept once. It is deleted a day later unless a section shows it by then.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/*": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "video/*": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The file, kept.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/File"
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "422": {
+            "description": "Not an image or a video of a kind kept, or empty.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/media/{name}": {
+      "get": {
+        "operationId": "getMedia",
+        "tags": [
+          "Media"
+        ],
+        "summary": "Get a file",
+        "description": "Serves a file kept, with range requests. Its name is its content's SHA-256 and its extension, so it never changes, and is cached as immutable.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/MediaName"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "image/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "video/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "206": {
+            "description": "Part of the file, as a range request asked."
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/digests": {
+      "get": {
+        "operationId": "listDays",
+        "tags": [
+          "Digests"
+        ],
+        "summary": "List the days kept",
+        "responses": {
+          "200": {
+            "description": "The days that have a digest, latest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/digests/{date}": {
+      "get": {
+        "operationId": "getDigest",
+        "tags": [
+          "Digests"
+        ],
+        "summary": "Get a day's digest",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Date"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The day's sections, in the order they show: none before any arrives.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Digest"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/settings": {
+      "get": {
+        "operationId": "getSettings",
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Get the settings",
+        "responses": {
+          "200": {
+            "description": "The settings.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Settings"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "putSettings",
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Change the settings",
+        "description": "Keeping fewer days deletes the older digests right away, and their files a day later at least.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Settings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The settings, as saved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Settings"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "415": {
+            "$ref": "#/components/responses/NotJSON"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problems"
+          }
+        }
+      }
+    },
+    "/api/status": {
+      "get": {
+        "operationId": "getStatus",
+        "tags": [
+          "Service"
+        ],
+        "summary": "Get the status",
+        "responses": {
+          "200": {
+            "description": "Today, the days kept, and their files.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/openapi.json": {
+      "get": {
+        "operationId": "getOpenAPI",
+        "tags": [
+          "Service"
+        ],
+        "summary": "Get this description",
+        "responses": {
+          "200": {
+            "description": "This OpenAPI document.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "getHealth",
+        "tags": [
+          "Service"
+        ],
+        "summary": "Check Bica is up",
+        "responses": {
+          "200": {
+            "description": "It is.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "const": "ok"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "Date": {
+        "name": "date",
+        "in": "path",
+        "required": true,
+        "description": "The day, as YYYY-MM-DD, or `today` for Bica's (in its time zone, Europe/Lisbon on the NAS).",
+        "schema": {
+          "type": "string",
+          "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2}|today)$",
+          "examples": [
+            "today",
+            "2026-12-02"
+          ]
+        }
+      },
+      "Key": {
+        "name": "key",
+        "in": "path",
+        "required": true,
+        "description": "Names the section among the day's: lowercase letters, digits and dashes, at most 40, starting with a letter or digit.",
+        "schema": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+          "examples": [
+            "reddit",
+            "desportivos"
+          ]
+        }
+      },
+      "MediaName": {
+        "name": "name",
+        "in": "path",
+        "required": true,
+        "description": "The file's name: the end of its `url`.",
+        "schema": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}\\.[a-z0-9]+$"
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "The date isn't one, or is after tomorrow, or the body isn't valid JSON or has fields the schema doesn't.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "There is no such thing.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotJSON": {
+        "description": "The body isn't sent as `Content-Type: application/json`.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "TooLarge": {
+        "description": "The body is too large: 16 MB for a section, 100 MB for a file.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Problems": {
+        "description": "Some fields are missing or invalid: nothing was kept.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problems"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "SectionInput": {
+        "type": "object",
+        "description": "A section, as populators send it.",
+        "required": [
+          "title",
+          "items"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "The section's heading, e.g. \"Reddit\"."
+          },
+          "order": {
+            "type": "integer",
+            "default": 0,
+            "description": "Where the section goes on the page: lowest first, then by key."
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 5000,
+            "description": "A few words above the items, e.g. what stands out today. Plain text."
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 300,
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            },
+            "description": "The items, in the order they show, possibly none. Consecutive covers show as a row of front pages, and consecutive instagram_stories as Instagram's row of stories."
+          }
+        }
+      },
+      "Item": {
+        "description": "An item of a section, of the type its `type` names.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Article"
+          },
+          {
+            "$ref": "#/components/schemas/Cover"
+          },
+          {
+            "$ref": "#/components/schemas/RedditPost"
+          },
+          {
+            "$ref": "#/components/schemas/Tweet"
+          },
+          {
+            "$ref": "#/components/schemas/InstagramPost"
+          },
+          {
+            "$ref": "#/components/schemas/InstagramStories"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "article": "#/components/schemas/Article",
+            "cover": "#/components/schemas/Cover",
+            "reddit_post": "#/components/schemas/RedditPost",
+            "tweet": "#/components/schemas/Tweet",
+            "instagram_post": "#/components/schemas/InstagramPost",
+            "instagram_stories": "#/components/schemas/InstagramStories"
+          }
+        }
+      },
+      "Article": {
+        "type": "object",
+        "description": "A news article: the first of a section with an image leads, its image above it.",
+        "required": [
+          "type",
+          "title"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "article"
+            ]
+          },
+          "kicker": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "The few words above the title: a topic, a club, a place."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 5000,
+            "description": "The lead, or a summary. Plain text."
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 40000,
+            "description": "Longer text, shown on demand. Markdown."
+          },
+          "image": {
+            "$ref": "#/components/schemas/Media"
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "The newspaper or site, e.g. \"Público\"."
+          },
+          "author": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "url": {
+            "$ref": "#/components/schemas/WebURL",
+            "description": "The article's page."
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Cover": {
+        "type": "object",
+        "description": "A newspaper's front page of the day.",
+        "required": [
+          "type",
+          "source",
+          "image"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "cover"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "The newspaper, e.g. \"Record\"."
+          },
+          "image": {
+            "$ref": "#/components/schemas/Media",
+            "description": "An image, not a video."
+          },
+          "url": {
+            "$ref": "#/components/schemas/WebURL",
+            "description": "The newspaper's site, or the page of the cover."
+          }
+        }
+      },
+      "RedditPost": {
+        "type": "object",
+        "description": "A Reddit post, shown as Reddit does, with the comments chosen.",
+        "required": [
+          "type",
+          "subreddit",
+          "title"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "reddit_post"
+            ]
+          },
+          "subreddit": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Without \"r/\", e.g. \"portugal\"."
+          },
+          "subredditIcon": {
+            "$ref": "#/components/schemas/FileURL"
+          },
+          "author": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "The user's name, without \"u/\"."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "flair": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 40000,
+            "description": "The post's text. Markdown."
+          },
+          "media": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/Media"
+            },
+            "description": "Its images, a gallery when several, or its video."
+          },
+          "link": {
+            "$ref": "#/components/schemas/Link",
+            "description": "What a link post links to."
+          },
+          "url": {
+            "$ref": "#/components/schemas/WebURL",
+            "description": "The post's page on Reddit."
+          },
+          "score": {
+            "type": "integer",
+            "default": 0,
+            "description": "Upvotes less downvotes."
+          },
+          "commentCount": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "How many comments it has, of which only those chosen are in comments."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "comments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Comment"
+            },
+            "description": "The comments chosen, as threads: at most 500 in all, and 9 levels of replies."
+          }
+        }
+      },
+      "Comment": {
+        "type": "object",
+        "description": "A Reddit comment, with the replies chosen.",
+        "required": [
+          "author",
+          "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "author": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Without \"u/\". The post's author's comments are marked OP."
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 40000,
+            "description": "Markdown."
+          },
+          "score": {
+            "type": "integer",
+            "default": 0
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "replies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Comment"
+            }
+          }
+        }
+      },
+      "Tweet": {
+        "type": "object",
+        "description": "A post on X, shown as X does. It needs text, media, a link or a quoted tweet.",
+        "required": [
+          "type",
+          "author"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "tweet"
+            ]
+          },
+          "author": {
+            "$ref": "#/components/schemas/Account"
+          },
+          "repostedBy": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Who reposted it, shown above it as \"… reposted\"."
+          },
+          "replyTo": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "The handle of the account it replies to, without \"@\"."
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 40000,
+            "description": "Plain text: @handles, #hashtags and addresses become links."
+          },
+          "media": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "$ref": "#/components/schemas/Media"
+            },
+            "description": "Laid out as X does: one alone, two side by side, three with the first tall, four in a grid."
+          },
+          "link": {
+            "$ref": "#/components/schemas/Link",
+            "description": "The card of a link it shares."
+          },
+          "quoted": {
+            "$ref": "#/components/schemas/QuotedTweet"
+          },
+          "url": {
+            "$ref": "#/components/schemas/WebURL",
+            "description": "The tweet's page on X."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "replies": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reposts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "likes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "views": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "QuotedTweet": {
+        "type": "object",
+        "description": "The tweet a tweet quotes, in a box under it. It needs text or media.",
+        "required": [
+          "author"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "author": {
+            "$ref": "#/components/schemas/Account"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 40000,
+            "description": "Plain text: @handles, #hashtags and addresses become links."
+          },
+          "media": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "$ref": "#/components/schemas/Media"
+            }
+          },
+          "url": {
+            "$ref": "#/components/schemas/WebURL",
+            "description": "The tweet's page on X."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "InstagramPost": {
+        "type": "object",
+        "description": "An Instagram post, shown as Instagram does: a carousel when it has several media, cropped to between 4:5 and 1.91:1 as the first is.",
+        "required": [
+          "type",
+          "author",
+          "media"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "instagram_post"
+            ]
+          },
+          "author": {
+            "$ref": "#/components/schemas/Account"
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "media": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/Media"
+            }
+          },
+          "caption": {
+            "type": "string",
+            "maxLength": 40000,
+            "description": "Plain text: @handles, #hashtags and addresses become links."
+          },
+          "url": {
+            "$ref": "#/components/schemas/WebURL",
+            "description": "The post's page on Instagram."
+          },
+          "likes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "commentCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "InstagramStories": {
+        "type": "object",
+        "description": "An Instagram account's stories, which play one after the other, full screen, as on Instagram.",
+        "required": [
+          "type",
+          "author",
+          "stories"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "instagram_stories"
+            ]
+          },
+          "author": {
+            "$ref": "#/components/schemas/Account"
+          },
+          "stories": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/Story"
+            }
+          }
+        }
+      },
+      "Story": {
+        "type": "object",
+        "required": [
+          "media"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "media": {
+            "$ref": "#/components/schemas/Media",
+            "description": "An image shows for 5 seconds, a video as long as it lasts."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Account": {
+        "type": "object",
+        "description": "Who posted on X or Instagram.",
+        "required": [
+          "handle"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "handle": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Without \"@\"."
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "The display name."
+          },
+          "avatar": {
+            "$ref": "#/components/schemas/FileURL"
+          },
+          "verified": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "Link": {
+        "type": "object",
+        "description": "A link, with its preview.",
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "$ref": "#/components/schemas/WebURL"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "image": {
+            "$ref": "#/components/schemas/FileURL"
+          }
+        }
+      },
+      "Media": {
+        "type": "object",
+        "description": "An image or a video, which Bica fetches and keeps.",
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/MediaType",
+            "description": "Left out, the file tells. Bica always fills it in."
+          },
+          "url": {
+            "$ref": "#/components/schemas/FileURL"
+          },
+          "poster": {
+            "$ref": "#/components/schemas/FileURL",
+            "description": "The image a video shows before it plays."
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 5000,
+            "description": "What it shows, for who can't see it."
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "In pixels, with height: the page keeps its room while it loads. Bica finds those of JPEG, PNG and GIF images itself."
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "MediaType": {
+        "type": "string",
+        "enum": [
+          "image",
+          "video"
+        ]
+      },
+      "FileURL": {
+        "type": "string",
+        "description": "The address of an image or a video: an http:// or https:// one, which Bica fetches (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM or QuickTime, up to 100 MB), or the `url` POST /api/media answered for a file sent to it. Once kept, it is `/api/media/{name}`.",
+        "examples": [
+          "https://example.com/photo.jpg",
+          "/api/media/5f2b…e1.jpg"
+        ]
+      },
+      "WebURL": {
+        "type": "string",
+        "description": "An http:// or https:// address.",
+        "format": "uri"
+      },
+      "Section": {
+        "type": "object",
+        "description": "A section, as kept: its files are Bica's copies.",
+        "required": [
+          "date",
+          "key",
+          "title",
+          "order",
+          "updatedAt",
+          "items"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "order": {
+            "type": "integer"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was last sent."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            }
+          }
+        }
+      },
+      "PutResult": {
+        "type": "object",
+        "required": [
+          "section"
+        ],
+        "properties": {
+          "section": {
+            "$ref": "#/components/schemas/Section"
+          },
+          "warnings": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Why each file that couldn't be fetched wasn't, by the JSON path of its address, which stays the populator's."
+          }
+        }
+      },
+      "Digest": {
+        "type": "object",
+        "required": [
+          "date",
+          "sections"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Section"
+            },
+            "description": "By order, then by key."
+          }
+        }
+      },
+      "Days": {
+        "type": "object",
+        "required": [
+          "today",
+          "days"
+        ],
+        "properties": {
+          "today": {
+            "type": "string",
+            "format": "date",
+            "description": "Bica's today."
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Day"
+            },
+            "description": "Latest first."
+          }
+        }
+      },
+      "Day": {
+        "type": "object",
+        "description": "A day that has a digest, and its sections, without their items.",
+        "required": [
+          "date",
+          "updatedAt",
+          "sections"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When its last section arrived."
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DaySection"
+            }
+          }
+        }
+      },
+      "DaySection": {
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "items"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "items": {
+            "type": "integer",
+            "description": "How many items it has."
+          }
+        },
+        "description": "A section of a day, without its items."
+      },
+      "Status": {
+        "type": "object",
+        "required": [
+          "today",
+          "days",
+          "retentionDays",
+          "media"
+        ],
+        "properties": {
+          "today": {
+            "type": "string",
+            "format": "date",
+            "description": "Bica's today."
+          },
+          "latest": {
+            "type": "string",
+            "format": "date",
+            "description": "The latest day with a digest, if any."
+          },
+          "oldest": {
+            "type": "string",
+            "format": "date",
+            "description": "The oldest day kept, if any."
+          },
+          "days": {
+            "type": "integer",
+            "description": "How many days are kept."
+          },
+          "retentionDays": {
+            "type": "integer"
+          },
+          "media": {
+            "$ref": "#/components/schemas/MediaUsage"
+          }
+        }
+      },
+      "MediaUsage": {
+        "type": "object",
+        "description": "The files kept.",
+        "required": [
+          "files",
+          "bytes"
+        ],
+        "properties": {
+          "files": {
+            "type": "integer"
+          },
+          "bytes": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "File": {
+        "type": "object",
+        "description": "A file kept.",
+        "required": [
+          "url",
+          "type",
+          "size"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Where it is served, for a section to show it."
+          },
+          "type": {
+            "$ref": "#/components/schemas/MediaType"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64",
+            "description": "In bytes."
+          },
+          "width": {
+            "type": "integer",
+            "description": "Of JPEG, PNG and GIF images."
+          },
+          "height": {
+            "type": "integer"
+          }
+        }
+      },
+      "Settings": {
+        "type": "object",
+        "required": [
+          "retentionDays"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "retentionDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3650,
+            "default": 90,
+            "description": "How many days of digests are kept, today's included, with their files: 0 keeps them all."
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "What went wrong."
+          }
+        }
+      },
+      "Problems": {
+        "type": "object",
+        "required": [
+          "error",
+          "problems"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "problems": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "What is missing or invalid, by the JSON path of each field, e.g. `items[3].author.handle`."
+          }
+        }
+      }
+    }
+  }
+}

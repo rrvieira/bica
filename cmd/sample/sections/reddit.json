@@ -1,0 +1,99 @@
+{
+  "title": "Reddit",
+  "order": 30,
+  "items": [
+    {
+      "type": "reddit_post",
+      "subreddit": "portugal",
+      "subredditIcon": "sample:icon/1",
+      "author": "pastel_de_feijao",
+      "title": "Qual é a coisa mais portuguesa que já vos aconteceu no estrangeiro?",
+      "flair": "Discussão",
+      "text": "Ontem num café em Berlim pedi um **galão** e o empregado trouxe-me um copo de leite com uma gota de café. Expliquei, ele riu-se, e acabámos a falar de pastéis de nata durante meia hora.\n\nE a vocês?",
+      "url": "https://www.reddit.com/r/portugal/comments/sample1/",
+      "score": 1843,
+      "commentCount": 412,
+      "createdAt": "2026-12-01T20:14:00Z",
+      "comments": [
+        {
+          "author": "bacalhau_42",
+          "text": "Fui a um casamento em Paris e passei a noite a explicar que não, o bacalhau não é peixe português, é norueguês, mas que as 1001 receitas são nossas.",
+          "score": 912,
+          "createdAt": "2026-12-01T20:31:00Z",
+          "replies": [
+            {
+              "author": "pastel_de_feijao",
+              "text": "Isto é demasiado real 😂",
+              "score": 301,
+              "createdAt": "2026-12-01T20:40:00Z"
+            },
+            {
+              "author": "norte_sempre",
+              "text": "E depois perguntam quantos dias por semana comemos bacalhau e a resposta honesta é *depende da semana*.",
+              "score": 188,
+              "createdAt": "2026-12-01T21:02:00Z",
+              "replies": [
+                { "author": "bacalhau_42", "text": "Em dezembro? Todos.", "score": 97 }
+              ]
+            }
+          ]
+        },
+        {
+          "author": "alfacinha",
+          "text": "Encontrei um senhor de Viseu numa estação de comboios em Tóquio. Conhecia a minha avó.",
+          "score": 655,
+          "createdAt": "2026-12-01T22:05:00Z"
+        }
+      ]
+    },
+    {
+      "type": "reddit_post",
+      "subreddit": "lisboa",
+      "subredditIcon": "sample:icon/2",
+      "author": "eletrico28",
+      "title": "O nevoeiro desta manhã no rio",
+      "flair": "Foto",
+      "media": [{ "url": "sample:photo/5", "alt": "Nevoeiro sobre o rio ao nascer do sol" }],
+      "url": "https://www.reddit.com/r/lisboa/comments/sample2/",
+      "score": 3120,
+      "commentCount": 87,
+      "createdAt": "2026-12-01T08:02:00Z",
+      "comments": [
+        { "author": "miradouro", "text": "Isto é do Cais do Sodré? Que luz.", "score": 240, "replies": [{ "author": "eletrico28", "text": "Do Terreiro do Paço, às 7h40.", "score": 133 }] }
+      ]
+    },
+    {
+      "type": "reddit_post",
+      "subreddit": "portugal",
+      "subredditIcon": "sample:icon/1",
+      "author": "contas_a_dias",
+      "title": "Governo publica simulador para o novo IRS Jovem",
+      "flair": "Notícia",
+      "link": {
+        "url": "https://example.com/simulador-irs",
+        "title": "Simulador IRS Jovem 2027",
+        "description": "Calcule quanto paga com as novas regras.",
+        "image": "sample:card/1"
+      },
+      "url": "https://www.reddit.com/r/portugal/comments/sample3/",
+      "score": 524,
+      "commentCount": 203,
+      "createdAt": "2026-12-01T15:47:00Z",
+      "comments": [
+        { "author": "recibo_verde", "text": "Testei: poupo 38 € por ano. Vou comemorar com um café... e meio.", "score": 410 }
+      ]
+    },
+    {
+      "type": "reddit_post",
+      "subreddit": "porto",
+      "subredditIcon": "sample:icon/3",
+      "author": "tripeiro_de_gema",
+      "title": "Antes e depois da obra na Rua das Flores",
+      "media": [{ "url": "sample:photo/6" }, { "url": "sample:photo/7" }],
+      "url": "https://www.reddit.com/r/porto/comments/sample4/",
+      "score": 96,
+      "commentCount": 14,
+      "createdAt": "2026-12-02T01:20:00Z"
+    }
+  ]
+}

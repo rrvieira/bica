@@ -1,0 +1,59 @@
+{
+  "title": "Instagram",
+  "order": 50,
+  "items": [
+    {
+      "type": "instagram_stories",
+      "author": { "handle": "pastelaria.aurora", "name": "Pastelaria Aurora", "avatar": "sample:avatar/8" },
+      "stories": [
+        { "media": { "url": "sample:story/1" }, "createdAt": "2026-12-01T09:00:00Z" },
+        { "media": { "url": "sample:story/2" }, "createdAt": "2026-12-01T12:30:00Z" }
+      ]
+    },
+    {
+      "type": "instagram_stories",
+      "author": { "handle": "surf.ericeira", "avatar": "sample:avatar/9", "verified": true },
+      "stories": [{ "media": { "url": "sample:story/3" }, "createdAt": "2026-12-02T07:10:00Z" }]
+    },
+    {
+      "type": "instagram_stories",
+      "author": { "handle": "museu.do.azulejo.sample", "avatar": "sample:avatar/10" },
+      "stories": [
+        { "media": { "url": "sample:story/4" }, "createdAt": "2026-12-01T18:00:00Z" },
+        { "media": { "url": "sample:story/5" }, "createdAt": "2026-12-01T18:05:00Z" },
+        { "media": { "url": "sample:story/6" }, "createdAt": "2026-12-01T18:10:00Z" }
+      ]
+    },
+    {
+      "type": "instagram_post",
+      "author": { "handle": "pastelaria.aurora", "name": "Pastelaria Aurora", "avatar": "sample:avatar/8" },
+      "location": "Lisboa, Portugal",
+      "media": [{ "url": "sample:square/5", "alt": "Um tabuleiro de pastéis acabados de sair do forno" }],
+      "caption": "Primeira fornada do dia ☕🥐 Abrimos às 7h, como sempre. #pequenoalmoço #lisboa",
+      "url": "https://www.instagram.com/p/sample1/",
+      "likes": 1284,
+      "commentCount": 46,
+      "createdAt": "2026-12-01T07:15:00Z"
+    },
+    {
+      "type": "instagram_post",
+      "author": { "handle": "surf.ericeira", "avatar": "sample:avatar/9", "verified": true },
+      "location": "Ericeira",
+      "media": [{ "url": "sample:portrait/1" }, { "url": "sample:portrait/2" }, { "url": "sample:portrait/3" }],
+      "caption": "Ondulação de 2 metros e vento offshore toda a manhã. Quem esteve lá sabe 🌊\n\nFotos: @fotos_do_tejo",
+      "url": "https://www.instagram.com/p/sample2/",
+      "likes": 5310,
+      "commentCount": 112,
+      "createdAt": "2026-12-01T13:40:00Z"
+    },
+    {
+      "type": "instagram_post",
+      "author": { "handle": "museu.do.azulejo.sample", "avatar": "sample:avatar/10" },
+      "media": [{ "url": "sample:square/6" }],
+      "caption": "Peça do mês: um painel do século XVIII restaurado ao longo de dois anos, azulejo a azulejo. Venham vê-lo até ao fim de janeiro.",
+      "likes": 742,
+      "commentCount": 18,
+      "createdAt": "2026-11-30T17:00:00Z"
+    }
+  ]
+}

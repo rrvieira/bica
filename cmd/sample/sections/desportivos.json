@@ -1,0 +1,48 @@
+{
+  "title": "Desportivos",
+  "order": 10,
+  "summary": "Dia de clássico na Ribeira e de convocatória da Seleção. Os dados são inventados: é uma secção de exemplo.",
+  "items": [
+    { "type": "cover", "source": "Gazeta Desportiva", "image": { "url": "sample:cover/1" }, "url": "https://example.com/gazeta" },
+    { "type": "cover", "source": "O Lance", "image": { "url": "sample:cover/2" } },
+    { "type": "cover", "source": "Bola Diária", "image": { "url": "sample:cover/3" } },
+    { "type": "cover", "source": "Jornal do Golo", "image": { "url": "sample:cover/4" } },
+    {
+      "type": "article",
+      "kicker": "FC Ribeira",
+      "title": "Ribeira vence em casa e isola-se na liderança à 13.ª jornada",
+      "summary": "Dois golos na segunda parte deram a vitória por 2-0 frente ao Atlético da Serra, num jogo em que o guarda-redes visitante adiou o inevitável até aos 61 minutos.",
+      "image": { "url": "sample:photo/1", "alt": "Jogadores do Ribeira festejam um golo" },
+      "source": "Gazeta Desportiva",
+      "author": "Rita Mendes",
+      "url": "https://example.com/gazeta/ribeira-serra",
+      "publishedAt": "2026-12-01T23:10:00Z"
+    },
+    {
+      "type": "article",
+      "kicker": "Seleção",
+      "title": "Selecionador chama três estreantes para a dupla jornada de março",
+      "summary": "A lista de 26 tem dois médios de 19 anos e um lateral que joga no estrangeiro desde os 16.",
+      "source": "O Lance",
+      "url": "https://example.com/olance/convocatoria",
+      "publishedAt": "2026-12-02T06:05:00Z"
+    },
+    {
+      "type": "article",
+      "kicker": "Mercado",
+      "title": "Avançado do Vale do Sousa na mira de três clubes ingleses",
+      "summary": "A cláusula de 40 milhões não assusta, diz quem acompanha as negociações. O presidente garante que só sai pelo valor total.",
+      "image": { "url": "sample:photo/2" },
+      "source": "Bola Diária",
+      "publishedAt": "2026-12-02T05:30:00Z",
+      "body": "O jogador, de 23 anos, leva **11 golos** em 13 jogos esta época, mais do que em toda a anterior.\n\nSegundo o jornal, os três clubes já enviaram observadores aos últimos quatro jogos. O clube nega qualquer proposta formal:\n\n> Não recebemos nada por escrito. Quem o quiser sabe o valor.\n\nO mercado de inverno abre a 2 de janeiro."
+    },
+    {
+      "type": "article",
+      "kicker": "Ciclismo",
+      "title": "Volta ao Algarve apresenta etapa rainha com chegada inédita",
+      "source": "Jornal do Golo",
+      "publishedAt": "2026-12-01T18:45:00Z"
+    }
+  ]
+}

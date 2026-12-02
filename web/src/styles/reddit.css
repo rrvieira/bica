@@ -1,0 +1,325 @@
+/* Reddit, as its site shows posts and their threads. */
+
+.rd-feed {
+  --rd-bg: #ffffff;
+  --rd-text: #0f1a1c;
+  --rd-title: #0f1a1c;
+  --rd-muted: #5c6c74;
+  --rd-pill: #e5ebee;
+  --rd-pill-hover: #d2dadd;
+  --rd-line: #dbe4e9;
+  --rd-orange: #d93900;
+  --rd-flair: #eaedef;
+  --link: #0a449b;
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 18px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  color: var(--rd-text);
+}
+
+@media (prefers-color-scheme: dark) {
+  .rd-feed {
+    --rd-bg: #0e1113;
+    --rd-text: #b7cad4;
+    --rd-title: #eef1f3;
+    --rd-muted: #8ba2ad;
+    --rd-pill: #2a3236;
+    --rd-pill-hover: #333d42;
+    --rd-line: #333d42;
+    --rd-orange: #ff4500;
+    --rd-flair: #2a3236;
+    --link: #648efc;
+  }
+}
+
+.rd-post {
+  padding: 12px 16px 14px;
+  background: var(--rd-bg);
+  border: 1px solid var(--rd-line);
+  border-radius: 16px;
+}
+
+.rd-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.rd-icon {
+  width: 32px;
+  height: 32px;
+  font-size: 14px;
+}
+
+.rd-who {
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.rd-sub {
+  font-weight: 700;
+  color: var(--rd-title);
+}
+
+.rd-sub:hover {
+  text-decoration: underline;
+}
+
+.rd-time,
+.rd-user {
+  color: var(--rd-muted);
+}
+
+.rd-title {
+  margin: 8px 0 6px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--rd-title);
+  overflow-wrap: anywhere;
+}
+
+.rd-flair {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--rd-title);
+  background: var(--rd-flair);
+  border-radius: 999px;
+}
+
+.rd-text {
+  margin-bottom: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.rd-media {
+  margin: 4px 0 10px;
+  overflow: hidden;
+  border: 1px solid var(--rd-line);
+  border-radius: 16px;
+}
+
+.rd-media.single {
+  display: grid;
+  place-items: center;
+  background: #000;
+}
+
+.rd-media.single img,
+.rd-media.single video {
+  width: 100%;
+  height: auto;
+  max-height: 540px;
+  object-fit: contain;
+}
+
+.rd-media.gallery .carousel-frame {
+  max-height: 540px;
+  width: 100%;
+}
+
+.rd-media.gallery .carousel-slide img {
+  object-fit: contain;
+}
+
+.rd-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--rd-line);
+  border-radius: 16px;
+}
+
+.rd-link:hover {
+  border-color: var(--rd-muted);
+}
+
+.rd-link-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.rd-link-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--rd-title);
+}
+
+.rd-link-domain {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--rd-muted);
+}
+
+.rd-link-thumb {
+  width: 96px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.rd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.rd-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--rd-title);
+  background: var(--rd-pill);
+  border-radius: 999px;
+}
+
+a.rd-pill:hover {
+  background: var(--rd-pill-hover);
+}
+
+.rd-vote {
+  padding: 0 6px;
+}
+
+.rd-vote svg:first-child {
+  color: var(--rd-orange);
+}
+
+.rd-comments {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rd-line);
+}
+
+.rd-comment {
+  position: relative;
+  margin-top: 10px;
+}
+
+.rd-comment:first-child {
+  margin-top: 0;
+}
+
+.rd-comment-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 0;
+  font-size: 12px;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.rd-c-avatar {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+}
+
+.rd-c-author {
+  font-weight: 600;
+  color: var(--rd-title);
+}
+
+.rd-op {
+  font-size: 11px;
+  font-weight: 700;
+  color: #0079d3;
+}
+
+.rd-folded {
+  color: var(--rd-muted);
+}
+
+.rd-comment-body {
+  position: relative;
+  /* Under the avatar's middle, where the thread's line runs. */
+  padding-left: 32px;
+}
+
+.rd-thread {
+  position: absolute;
+  top: 4px;
+  bottom: 0;
+  left: 6px;
+  width: 12px;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.rd-thread::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 5px;
+  width: 1px;
+  background: var(--rd-line);
+}
+
+.rd-thread:hover::before {
+  width: 2px;
+  background: var(--rd-muted);
+}
+
+.rd-c-text {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.rd-c-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 4px 0 2px -4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--rd-muted);
+}
+
+.rd-c-reply {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 10px;
+}
+
+.rd-all {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--link);
+}
+
+.rd-all:hover {
+  text-decoration: underline;
+}

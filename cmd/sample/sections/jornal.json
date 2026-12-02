@@ -1,0 +1,51 @@
+{
+  "title": "Diário da Manhã",
+  "order": 20,
+  "items": [
+    {
+      "type": "article",
+      "kicker": "Política",
+      "title": "Orçamento do município aprovado com abstenção da oposição",
+      "summary": "O documento prevê um aumento de 12% no investimento em habitação e a primeira linha de elétrico nova em décadas.",
+      "image": { "url": "sample:photo/3", "alt": "A sala da assembleia municipal" },
+      "source": "Diário da Manhã",
+      "author": "João Rebelo",
+      "url": "https://example.com/diario/orcamento",
+      "publishedAt": "2026-12-01T21:00:00Z",
+      "body": "A votação terminou já perto da meia-noite, depois de seis horas de debate.\n\nO que muda em 2027:\n\n- 2 400 casas de renda acessível em obra\n- passes gratuitos até aos 23 anos\n- a linha de elétrico entre o centro e a zona oriental, com concurso em março\n\nA oposição absteve-se, por considerar que *as metas da habitação são as do ano passado, com outra data*."
+    },
+    {
+      "type": "article",
+      "kicker": "Economia",
+      "title": "Inflação desce para 1,9% em novembro, o valor mais baixo em quatro anos",
+      "summary": "A descida dos combustíveis compensou a subida dos alimentos frescos.",
+      "source": "Diário da Manhã",
+      "url": "https://example.com/diario/inflacao",
+      "publishedAt": "2026-12-02T06:00:00Z"
+    },
+    {
+      "type": "article",
+      "kicker": "Ciência",
+      "title": "Equipa portuguesa identifica nova espécie de líquen nos Açores",
+      "summary": "Cresce apenas em rochas vulcânicas acima dos 800 metros e foi encontrada por acaso durante um levantamento de aves.",
+      "image": { "url": "sample:photo/4" },
+      "source": "Diário da Manhã",
+      "publishedAt": "2026-12-01T16:20:00Z"
+    },
+    {
+      "type": "article",
+      "kicker": "Cultura",
+      "title": "Teatro da cidade reabre em janeiro, depois de três anos de obras",
+      "source": "Diário da Manhã",
+      "publishedAt": "2026-12-01T12:00:00Z"
+    },
+    {
+      "type": "article",
+      "kicker": "Tempo",
+      "title": "Chuva forte no litoral até quinta-feira, com aviso amarelo em sete distritos",
+      "summary": "Vento até 70 km/h nas terras altas. O fim de semana deve ser seco, mas frio.",
+      "source": "Diário da Manhã",
+      "publishedAt": "2026-12-02T05:15:00Z"
+    }
+  ]
+}

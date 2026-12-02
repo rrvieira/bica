@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/oapi-codegen/oapi-codegen/v2.9.0/configuration-schema.json
+# Generates api.gen.go from openapi.json: `make generate`.
+package: api
+output: api.gen.go
+generate:
+  models: true
+  std-http-server: true
+  client: true
+output-options:
+  name-normalizer: ToCamelCaseWithInitialisms
+  # Optional fields are values, left out when zero, rather than pointers.
+  prefer-skip-optional-pointer: true
+  prefer-skip-optional-pointer-with-omitzero: true
+  # Days are YYYY-MM-DD strings, as Bica keeps them.
+  type-mapping:
+    string:
+      formats:
+        date:
+          type: string
+compatibility:
+  # MediaTypeImage rather than Image.
+  always-prefix-enum-values: true

@@ -1,0 +1,469 @@
+/* eslint-disable */
+/* tslint:disable */
+// @ts-nocheck
+/*
+ * ---------------------------------------------------------------
+ * ## THIS FILE WAS GENERATED VIA SWAGGER-TYPESCRIPT-API        ##
+ * ##                                                           ##
+ * ## AUTHOR: acacode                                           ##
+ * ## SOURCE: https://github.com/acacode/swagger-typescript-api ##
+ * ---------------------------------------------------------------
+ */
+
+export type MediaType = "image" | "video";
+
+/** An item of a section, of the type its `type` names. */
+export type Item =
+  | ({
+      type: "article";
+    } & Article)
+  | ({
+      type: "cover";
+    } & Cover)
+  | ({
+      type: "reddit_post";
+    } & RedditPost)
+  | ({
+      type: "tweet";
+    } & Tweet)
+  | ({
+      type: "instagram_post";
+    } & InstagramPost)
+  | ({
+      type: "instagram_stories";
+    } & InstagramStories);
+
+/** A section, as populators send it. */
+export interface SectionInput {
+  /**
+   * The section's heading, e.g. "Reddit".
+   * @maxLength 100
+   */
+  title: string;
+  /**
+   * Where the section goes on the page: lowest first, then by key.
+   * @default 0
+   */
+  order?: number;
+  /**
+   * A few words above the items, e.g. what stands out today. Plain text.
+   * @maxLength 5000
+   */
+  summary?: string;
+  /**
+   * The items, in the order they show, possibly none. Consecutive covers show as a row of front pages, and consecutive instagram_stories as Instagram's row of stories.
+   * @maxItems 300
+   */
+  items: Item[];
+}
+
+/** A news article: the first of a section with an image leads, its image above it. */
+export interface Article {
+  type: "article";
+  /**
+   * The few words above the title: a topic, a club, a place.
+   * @maxLength 100
+   */
+  kicker?: string;
+  /** @maxLength 500 */
+  title: string;
+  /**
+   * The lead, or a summary. Plain text.
+   * @maxLength 5000
+   */
+  summary?: string;
+  /**
+   * Longer text, shown on demand. Markdown.
+   * @maxLength 40000
+   */
+  body?: string;
+  /** An image or a video, which Bica fetches and keeps. */
+  image?: Media;
+  /**
+   * The newspaper or site, e.g. "Público".
+   * @maxLength 100
+   */
+  source?: string;
+  /** @maxLength 100 */
+  author?: string;
+  /** The article's page. */
+  url?: WebURL;
+  /** @format date-time */
+  publishedAt?: string;
+}
+
+/** A newspaper's front page of the day. */
+export interface Cover {
+  type: "cover";
+  /**
+   * The newspaper, e.g. "Record".
+   * @maxLength 100
+   */
+  source: string;
+  /** An image, not a video. */
+  image: Media;
+  /** The newspaper's site, or the page of the cover. */
+  url?: WebURL;
+}
+
+/** A Reddit post, shown as Reddit does, with the comments chosen. */
+export interface RedditPost {
+  type: "reddit_post";
+  /**
+   * Without "r/", e.g. "portugal".
+   * @maxLength 100
+   */
+  subreddit: string;
+  /** The address of an image or a video: an http:// or https:// one, which Bica fetches (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM or QuickTime, up to 100 MB), or the `url` POST /api/media answered for a file sent to it. Once kept, it is `/api/media/{name}`. */
+  subredditIcon?: FileURL;
+  /**
+   * The user's name, without "u/".
+   * @maxLength 100
+   */
+  author?: string;
+  /** @maxLength 500 */
+  title: string;
+  /** @maxLength 100 */
+  flair?: string;
+  /**
+   * The post's text. Markdown.
+   * @maxLength 40000
+   */
+  text?: string;
+  /**
+   * Its images, a gallery when several, or its video.
+   * @maxItems 20
+   */
+  media?: Media[];
+  /** What a link post links to. */
+  link?: Link;
+  /** The post's page on Reddit. */
+  url?: WebURL;
+  /**
+   * Upvotes less downvotes.
+   * @default 0
+   */
+  score?: number;
+  /**
+   * How many comments it has, of which only those chosen are in comments.
+   * @min 0
+   * @default 0
+   */
+  commentCount?: number;
+  /** @format date-time */
+  createdAt?: string;
+  /** The comments chosen, as threads: at most 500 in all, and 9 levels of replies. */
+  comments?: Comment[];
+}
+
+/** A Reddit comment, with the replies chosen. */
+export interface Comment {
+  /**
+   * Without "u/". The post's author's comments are marked OP.
+   * @maxLength 100
+   */
+  author: string;
+  /**
+   * Markdown.
+   * @maxLength 40000
+   */
+  text: string;
+  /** @default 0 */
+  score?: number;
+  /** @format date-time */
+  createdAt?: string;
+  replies?: Comment[];
+}
+
+/** A post on X, shown as X does. It needs text, media, a link or a quoted tweet. */
+export interface Tweet {
+  type: "tweet";
+  /** Who posted on X or Instagram. */
+  author: Account;
+  /**
+   * Who reposted it, shown above it as "… reposted".
+   * @maxLength 100
+   */
+  repostedBy?: string;
+  /**
+   * The handle of the account it replies to, without "@".
+   * @maxLength 100
+   */
+  replyTo?: string;
+  /**
+   * Plain text: @handles, #hashtags and addresses become links.
+   * @maxLength 40000
+   */
+  text?: string;
+  /**
+   * Laid out as X does: one alone, two side by side, three with the first tall, four in a grid.
+   * @maxItems 4
+   */
+  media?: Media[];
+  /** The card of a link it shares. */
+  link?: Link;
+  /** The tweet a tweet quotes, in a box under it. It needs text or media. */
+  quoted?: QuotedTweet;
+  /** The tweet's page on X. */
+  url?: WebURL;
+  /** @format date-time */
+  createdAt?: string;
+  /** @min 0 */
+  replies?: number;
+  /** @min 0 */
+  reposts?: number;
+  /** @min 0 */
+  likes?: number;
+  /** @min 0 */
+  views?: number;
+}
+
+/** The tweet a tweet quotes, in a box under it. It needs text or media. */
+export interface QuotedTweet {
+  /** Who posted on X or Instagram. */
+  author: Account;
+  /**
+   * Plain text: @handles, #hashtags and addresses become links.
+   * @maxLength 40000
+   */
+  text?: string;
+  /** @maxItems 4 */
+  media?: Media[];
+  /** The tweet's page on X. */
+  url?: WebURL;
+  /** @format date-time */
+  createdAt?: string;
+}
+
+/** An Instagram post, shown as Instagram does: a carousel when it has several media, cropped to between 4:5 and 1.91:1 as the first is. */
+export interface InstagramPost {
+  type: "instagram_post";
+  /** Who posted on X or Instagram. */
+  author: Account;
+  /** @maxLength 500 */
+  location?: string;
+  /**
+   * @maxItems 20
+   * @minItems 1
+   */
+  media: Media[];
+  /**
+   * Plain text: @handles, #hashtags and addresses become links.
+   * @maxLength 40000
+   */
+  caption?: string;
+  /** The post's page on Instagram. */
+  url?: WebURL;
+  /** @min 0 */
+  likes?: number;
+  /** @min 0 */
+  commentCount?: number;
+  /** @format date-time */
+  createdAt?: string;
+}
+
+/** An Instagram account's stories, which play one after the other, full screen, as on Instagram. */
+export interface InstagramStories {
+  type: "instagram_stories";
+  /** Who posted on X or Instagram. */
+  author: Account;
+  /**
+   * @maxItems 100
+   * @minItems 1
+   */
+  stories: Story[];
+}
+
+export interface Story {
+  /** An image shows for 5 seconds, a video as long as it lasts. */
+  media: Media;
+  /** @format date-time */
+  createdAt?: string;
+}
+
+/** Who posted on X or Instagram. */
+export interface Account {
+  /**
+   * Without "@".
+   * @maxLength 100
+   */
+  handle: string;
+  /**
+   * The display name.
+   * @maxLength 100
+   */
+  name?: string;
+  /** The address of an image or a video: an http:// or https:// one, which Bica fetches (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM or QuickTime, up to 100 MB), or the `url` POST /api/media answered for a file sent to it. Once kept, it is `/api/media/{name}`. */
+  avatar?: FileURL;
+  /** @default false */
+  verified?: boolean;
+}
+
+/** A link, with its preview. */
+export interface Link {
+  /** An http:// or https:// address. */
+  url: WebURL;
+  /** @maxLength 500 */
+  title?: string;
+  /** @maxLength 5000 */
+  description?: string;
+  /** The address of an image or a video: an http:// or https:// one, which Bica fetches (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM or QuickTime, up to 100 MB), or the `url` POST /api/media answered for a file sent to it. Once kept, it is `/api/media/{name}`. */
+  image?: FileURL;
+}
+
+/** An image or a video, which Bica fetches and keeps. */
+export interface Media {
+  /** Left out, the file tells. Bica always fills it in. */
+  type?: MediaType;
+  /** The address of an image or a video: an http:// or https:// one, which Bica fetches (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM or QuickTime, up to 100 MB), or the `url` POST /api/media answered for a file sent to it. Once kept, it is `/api/media/{name}`. */
+  url: FileURL;
+  /** The image a video shows before it plays. */
+  poster?: FileURL;
+  /**
+   * What it shows, for who can't see it.
+   * @maxLength 5000
+   */
+  alt?: string;
+  /**
+   * In pixels, with height: the page keeps its room while it loads. Bica finds those of JPEG, PNG and GIF images itself.
+   * @min 0
+   */
+  width?: number;
+  /** @min 0 */
+  height?: number;
+}
+
+/** The address of an image or a video: an http:// or https:// one, which Bica fetches (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM or QuickTime, up to 100 MB), or the `url` POST /api/media answered for a file sent to it. Once kept, it is `/api/media/{name}`. */
+export type FileURL = string;
+
+/**
+ * An http:// or https:// address.
+ * @format uri
+ */
+export type WebURL = string;
+
+/** A section, as kept: its files are Bica's copies. */
+export interface Section {
+  /** @format date */
+  date: string;
+  key: string;
+  title: string;
+  order: number;
+  summary?: string;
+  /**
+   * When it was last sent.
+   * @format date-time
+   */
+  updatedAt: string;
+  items: Item[];
+}
+
+export interface PutResult {
+  /** A section, as kept: its files are Bica's copies. */
+  section: Section;
+  /** Why each file that couldn't be fetched wasn't, by the JSON path of its address, which stays the populator's. */
+  warnings?: Record<string, string>;
+}
+
+export interface Digest {
+  /** @format date */
+  date: string;
+  /** By order, then by key. */
+  sections: Section[];
+}
+
+export interface Days {
+  /**
+   * Bica's today.
+   * @format date
+   */
+  today: string;
+  /** Latest first. */
+  days: Day[];
+}
+
+/** A day that has a digest, and its sections, without their items. */
+export interface Day {
+  /** @format date */
+  date: string;
+  /**
+   * When its last section arrived.
+   * @format date-time
+   */
+  updatedAt: string;
+  sections: DaySection[];
+}
+
+/** A section of a day, without its items. */
+export interface DaySection {
+  key: string;
+  title: string;
+  /** How many items it has. */
+  items: number;
+}
+
+export interface Status {
+  /**
+   * Bica's today.
+   * @format date
+   */
+  today: string;
+  /**
+   * The latest day with a digest, if any.
+   * @format date
+   */
+  latest?: string;
+  /**
+   * The oldest day kept, if any.
+   * @format date
+   */
+  oldest?: string;
+  /** How many days are kept. */
+  days: number;
+  retentionDays: number;
+  /** The files kept. */
+  media: MediaUsage;
+}
+
+/** The files kept. */
+export interface MediaUsage {
+  files: number;
+  /** @format int64 */
+  bytes: number;
+}
+
+/** A file kept. */
+export interface File {
+  /** Where it is served, for a section to show it. */
+  url: string;
+  type: MediaType;
+  /**
+   * In bytes.
+   * @format int64
+   */
+  size: number;
+  /** Of JPEG, PNG and GIF images. */
+  width?: number;
+  height?: number;
+}
+
+export interface Settings {
+  /**
+   * How many days of digests are kept, today's included, with their files: 0 keeps them all.
+   * @min 0
+   * @max 3650
+   * @default 90
+   */
+  retentionDays: number;
+}
+
+export interface Error {
+  /** What went wrong. */
+  error: string;
+}
+
+export interface Problems {
+  error: string;
+  /** What is missing or invalid, by the JSON path of each field, e.g. `items[3].author.handle`. */
+  problems: Record<string, string>;
+}
