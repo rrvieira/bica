@@ -13,7 +13,6 @@
   --warn: #b7791f;
   --danger: #d6403f;
 
-  --serif: Charter, 'Bitstream Charter', 'Sitka Text', Cambria, Georgia, serif;
   --topbar: 56px;
 
   color-scheme: light dark;
@@ -118,7 +117,6 @@ main {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--serif);
   font-weight: 700;
   font-size: 20px;
   white-space: nowrap;
@@ -268,7 +266,6 @@ main {
 
 .day-title h1 {
   margin: 0;
-  font-family: var(--serif);
   font-size: 30px;
   font-weight: 700;
   line-height: 1.15;
@@ -334,7 +331,6 @@ main {
 
 .section-head h2 {
   margin: 0;
-  font-family: var(--serif);
   font-size: 22px;
   font-weight: 700;
   letter-spacing: -0.005em;
@@ -653,7 +649,6 @@ main {
 
 .archive-month h2 {
   margin: 24px 0 8px;
-  font-family: var(--serif);
   font-size: 20px;
 }
 
