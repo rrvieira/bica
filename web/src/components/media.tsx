@@ -1,5 +1,5 @@
-import { BadgeCheck, ChevronLeft, ChevronRight, X } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
+import { BadgeCheck, ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from 'lucide-react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
 import type { Media } from '../api'
 import { aspectOf, hashOf, useScrollLock } from '../util'
 
@@ -143,13 +143,68 @@ interface LightboxProps {
   onClose: () => void
 }
 
+/** Where a zoom keeps its point: the point of the image, as fractions of its
+ *  size, and where it stays in the slide, from its top left corner. */
+interface ZoomAnchor {
+  fx: number
+  fy: number
+  x: number
+  y: number
+}
+
 /** Media over the whole screen, one at a time: swiped, or with the arrow
- *  keys. A tap on an image shows it at its full size. */
+ *  keys. An image fits the screen; one larger than shown has a magnifier,
+ *  and a tap, which show it at its own size, around the point tapped. */
 export function Lightbox({ items, start, onClose }: LightboxProps) {
   useScrollLock()
   const track = useRef<HTMLDivElement>(null)
+  const slides = useRef<(HTMLDivElement | null)[]>([])
+  const imgs = useRef<(HTMLImageElement | null)[]>([])
+  const anchor = useRef<ZoomAnchor | null>(null)
   const [index, setIndex] = useState(start)
   const [zoomed, setZoomed] = useState(false)
+  const [larger, setLarger] = useState(false)
+
+  // Whether the image shown is larger than it is shown, so a zoom shows more
+  // of it; measured as it loads and when the window changes, not zoomed.
+  const measure = useCallback(() => {
+    if (zoomed) return
+    const img = imgs.current[index]
+    setLarger(!!img && img.naturalWidth > img.clientWidth + 1)
+  }, [index, zoomed])
+
+  useEffect(() => {
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [measure])
+
+  const zoom = (to: boolean, at?: { clientX: number; clientY: number }) => {
+    const slide = slides.current[index]
+    const img = imgs.current[index]
+    if (to && slide && img) {
+      const s = slide.getBoundingClientRect()
+      const r = img.getBoundingClientRect()
+      anchor.current = at
+        ? { fx: (at.clientX - r.left) / r.width, fy: (at.clientY - r.top) / r.height, x: at.clientX - s.left, y: at.clientY - s.top }
+        : { fx: 0.5, fy: 0.5, x: slide.clientWidth / 2, y: slide.clientHeight / 2 }
+    }
+    setZoomed(to)
+  }
+
+  // Scrolls the zoomed image so that the point tapped stays under the finger,
+  // or its middle in the middle, before it is painted.
+  useLayoutEffect(() => {
+    const a = anchor.current
+    const slide = slides.current[index]
+    const img = imgs.current[index]
+    anchor.current = null
+    if (!zoomed || !a || !slide || !img) return
+    const s = slide.getBoundingClientRect()
+    const r = img.getBoundingClientRect()
+    slide.scrollLeft = r.left - s.left + slide.scrollLeft + a.fx * r.width - a.x
+    slide.scrollTop = r.top - s.top + slide.scrollTop + a.fy * r.height - a.y
+  }, [zoomed, index])
 
   const go = useCallback(
     (to: number, smooth = true) => {
@@ -188,15 +243,26 @@ export function Lightbox({ items, start, onClose }: LightboxProps) {
         }}
       >
         {items.map((it, i) => (
-          <div className="lightbox-slide" key={i} onClick={onBackdrop}>
+          <div
+            className="lightbox-slide"
+            key={i}
+            onClick={onBackdrop}
+            ref={(el) => {
+              slides.current[i] = el
+            }}
+          >
             {it.media.type === 'video' ? (
               <video src={it.media.url} poster={it.media.poster} controls playsInline />
             ) : (
               <img
                 src={it.media.url}
                 alt={it.media.alt ?? ''}
-                className={zoomed && i === index ? 'zoomed' : undefined}
-                onClick={() => setZoomed((z) => !z)}
+                ref={(el) => {
+                  imgs.current[i] = el
+                }}
+                className={i !== index ? undefined : zoomed ? 'zoomed' : larger ? 'larger' : undefined}
+                onLoad={() => i === index && measure()}
+                onClick={(ev) => i === index && (zoomed || larger) && zoom(!zoomed, ev)}
               />
             )}
           </div>
@@ -218,6 +284,11 @@ export function Lightbox({ items, start, onClose }: LightboxProps) {
           </span>
         )}
       </div>
+      {item.media.type !== 'video' && (zoomed || larger) && (
+        <button type="button" className="lightbox-zoom" aria-label={zoomed ? 'Zoom out' : 'Zoom in'} onClick={() => zoom(!zoomed)}>
+          {zoomed ? <ZoomOut size={22} /> : <ZoomIn size={22} />}
+        </button>
+      )}
       <button type="button" className="lightbox-close" aria-label="Close" onClick={onClose}>
         <X size={22} />
       </button>

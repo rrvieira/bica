@@ -504,9 +504,13 @@ main {
   overflow-x: hidden;
 }
 
+/* One cell bounded by the slide: an auto row would grow to the image, whose
+   max-height would then bound nothing, and a tall image would pass the
+   screen. */
 .lightbox-slide {
   flex: 0 0 100%;
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   padding: calc(56px + env(safe-area-inset-top)) 12px calc(56px + env(safe-area-inset-bottom));
   scroll-snap-align: center;
@@ -521,14 +525,17 @@ main {
   object-fit: contain;
 }
 
-.lightbox-slide img {
+.lightbox-slide img.larger {
   cursor: zoom-in;
 }
 
+/* At its own size. The auto margins centre it while it is smaller than the
+   slide, and give way when it is larger, so all of it can be scrolled to,
+   which centring by alignment wouldn't let. */
 .lightbox-slide img.zoomed {
   max-width: none;
   max-height: none;
-  width: min(1400px, 220vw);
+  margin: auto;
   cursor: zoom-out;
 }
 
@@ -561,6 +568,7 @@ main {
 }
 
 .lightbox-close,
+.lightbox-zoom,
 .lightbox-arrow {
   position: absolute;
   display: grid;
@@ -578,6 +586,11 @@ main {
 .lightbox-close {
   top: calc(10px + env(safe-area-inset-top));
   right: 10px;
+}
+
+.lightbox-zoom {
+  top: calc(10px + env(safe-area-inset-top));
+  right: 62px;
 }
 
 .lightbox-arrow {
