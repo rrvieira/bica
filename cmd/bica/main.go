@@ -32,8 +32,10 @@ import (
 const (
 	listenAddress = ":7883"
 	// fetchTimeout bounds the fetching of a file: a story's video is a few
-	// MB.
-	fetchTimeout    = 2 * time.Minute
+	// MB, a long one on X up to media.MaxSize, which the NAS fetched at some
+	// 44 MB/s from a fast server (2026-12-04), but a CDN may give one
+	// connection less.
+	fetchTimeout    = 5 * time.Minute
 	shutdownTimeout = 10 * time.Second
 )
 

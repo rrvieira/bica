@@ -33,8 +33,9 @@ import (
 )
 
 // MaxSize bounds the size of a file: stories and posts' videos take a few
-// MB.
-const MaxSize = 100 << 20
+// MB, but X's in 720p some 15 a minute, so this takes them up to about half an
+// hour. GET /api/status tells it, for populators choosing a video's size.
+const MaxSize = 500 << 20
 
 const (
 	// grace keeps a file no digest shows for a while after it was added

@@ -124,7 +124,7 @@ export interface RedditPost {
    * @maxLength 100
    */
   subreddit: string;
-  /** The address of an image or a video: an http:// or https:// one, which Bica fetches (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM or QuickTime, up to 100 MB), or the `url` POST /api/media answered for a file sent to it. Once kept, it is `/api/media/{name}`. */
+  /** The address of an image or a video: an http:// or https:// one, which Bica fetches (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM or QuickTime, up to 500 MB), or the `url` POST /api/media answered for a file sent to it. Once kept, it is `/api/media/{name}`. */
   subredditIcon?: FileURL;
   /**
    * The user's name, without "u/".
@@ -303,7 +303,7 @@ export interface Account {
    * @maxLength 100
    */
   name?: string;
-  /** The address of an image or a video: an http:// or https:// one, which Bica fetches (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM or QuickTime, up to 100 MB), or the `url` POST /api/media answered for a file sent to it. Once kept, it is `/api/media/{name}`. */
+  /** The address of an image or a video: an http:// or https:// one, which Bica fetches (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM or QuickTime, up to 500 MB), or the `url` POST /api/media answered for a file sent to it. Once kept, it is `/api/media/{name}`. */
   avatar?: FileURL;
   /** @default false */
   verified?: boolean;
@@ -317,7 +317,7 @@ export interface Link {
   title?: string;
   /** @maxLength 5000 */
   description?: string;
-  /** The address of an image or a video: an http:// or https:// one, which Bica fetches (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM or QuickTime, up to 100 MB), or the `url` POST /api/media answered for a file sent to it. Once kept, it is `/api/media/{name}`. */
+  /** The address of an image or a video: an http:// or https:// one, which Bica fetches (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM or QuickTime, up to 500 MB), or the `url` POST /api/media answered for a file sent to it. Once kept, it is `/api/media/{name}`. */
   image?: FileURL;
 }
 
@@ -325,7 +325,7 @@ export interface Link {
 export interface Media {
   /** Left out, the file tells. Bica always fills it in. */
   type?: MediaType;
-  /** The address of an image or a video: an http:// or https:// one, which Bica fetches (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM or QuickTime, up to 100 MB), or the `url` POST /api/media answered for a file sent to it. Once kept, it is `/api/media/{name}`. */
+  /** The address of an image or a video: an http:// or https:// one, which Bica fetches (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM or QuickTime, up to 500 MB), or the `url` POST /api/media answered for a file sent to it. Once kept, it is `/api/media/{name}`. */
   url: FileURL;
   /** The image a video shows before it plays. */
   poster?: FileURL;
@@ -343,7 +343,7 @@ export interface Media {
   height?: number;
 }
 
-/** The address of an image or a video: an http:// or https:// one, which Bica fetches (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM or QuickTime, up to 100 MB), or the `url` POST /api/media answered for a file sent to it. Once kept, it is `/api/media/{name}`. */
+/** The address of an image or a video: an http:// or https:// one, which Bica fetches (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM or QuickTime, up to 500 MB), or the `url` POST /api/media answered for a file sent to it. Once kept, it is `/api/media/{name}`. */
 export type FileURL = string;
 
 /**
@@ -431,15 +431,20 @@ export interface Status {
   /** How many days are kept. */
   days: number;
   retentionDays: number;
-  /** The files kept. */
+  /** The files kept, and the largest Bica takes. */
   media: MediaUsage;
 }
 
-/** The files kept. */
+/** The files kept, and the largest Bica takes. */
 export interface MediaUsage {
   files: number;
   /** @format int64 */
   bytes: number;
+  /**
+   * The largest file Bica takes, in bytes, fetched or sent to POST /api/media: a populator choosing among a video's sizes takes one under it.
+   * @format int64
+   */
+  maxFileSize: number;
 }
 
 /** A file kept. */

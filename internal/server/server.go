@@ -110,7 +110,7 @@ func (s *server) GetStatus(w http.ResponseWriter, r *http.Request) {
 		Today:         string(s.Desk.Today()),
 		Days:          len(days),
 		RetentionDays: s.Settings.Settings().RetentionDays,
-		Media:         api.MediaUsage{Files: files, Bytes: size},
+		Media:         api.MediaUsage{Files: files, Bytes: size, MaxFileSize: media.MaxSize},
 	}
 	if len(days) > 0 {
 		st.Latest = string(days[0].Date)

@@ -162,11 +162,12 @@ func TestEndToEnd(t *testing.T) {
 		Days          int    `json:"days"`
 		RetentionDays int    `json:"retentionDays"`
 		Media         struct {
-			Files int `json:"files"`
+			Files       int   `json:"files"`
+			MaxFileSize int64 `json:"maxFileSize"`
 		} `json:"media"`
 	}
 	a.call("GET", "/api/status", nil, http.StatusOK, &status)
-	if status.Today != "2026-12-02" || status.Latest != "" || status.Days != 0 || status.RetentionDays != 90 {
+	if status.Today != "2026-12-02" || status.Latest != "" || status.Days != 0 || status.RetentionDays != 90 || status.Media.MaxFileSize != 500<<20 {
 		t.Errorf("status before any digest = %+v", status)
 	}
 	var empty struct {

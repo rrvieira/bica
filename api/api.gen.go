@@ -130,7 +130,7 @@ func (e TweetType) Valid() bool {
 
 // Account Who posted on X or Instagram.
 type Account struct {
-	// Avatar The address of an image or a video: an http:// or https:// one, which Bica fetches (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM or QuickTime, up to 100 MB), or the `url` POST /api/media answered for a file sent to it. Once kept, it is `/api/media/{name}`.
+	// Avatar The address of an image or a video: an http:// or https:// one, which Bica fetches (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM or QuickTime, up to 500 MB), or the `url` POST /api/media answered for a file sent to it. Once kept, it is `/api/media/{name}`.
 	//
 	// Examples: https://example.com/photo.jpg, /api/media/5f2b…e1.jpg
 	Avatar FileURL `json:"avatar,omitempty,omitzero"`
@@ -261,7 +261,7 @@ type File struct {
 	Width int `json:"width,omitempty,omitzero"`
 }
 
-// FileURL The address of an image or a video: an http:// or https:// one, which Bica fetches (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM or QuickTime, up to 100 MB), or the `url` POST /api/media answered for a file sent to it. Once kept, it is `/api/media/{name}`.
+// FileURL The address of an image or a video: an http:// or https:// one, which Bica fetches (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM or QuickTime, up to 500 MB), or the `url` POST /api/media answered for a file sent to it. Once kept, it is `/api/media/{name}`.
 //
 // Examples: https://example.com/photo.jpg, /api/media/5f2b…e1.jpg
 type FileURL = string
@@ -307,7 +307,7 @@ type Item struct {
 type Link struct {
 	Description string `json:"description,omitempty,omitzero"`
 
-	// Image The address of an image or a video: an http:// or https:// one, which Bica fetches (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM or QuickTime, up to 100 MB), or the `url` POST /api/media answered for a file sent to it. Once kept, it is `/api/media/{name}`.
+	// Image The address of an image or a video: an http:// or https:// one, which Bica fetches (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM or QuickTime, up to 500 MB), or the `url` POST /api/media answered for a file sent to it. Once kept, it is `/api/media/{name}`.
 	//
 	// Examples: https://example.com/photo.jpg, /api/media/5f2b…e1.jpg
 	Image FileURL `json:"image,omitempty,omitzero"`
@@ -331,7 +331,7 @@ type Media struct {
 	// Type Left out, the file tells. Bica always fills it in.
 	Type MediaType `json:"type,omitempty,omitzero"`
 
-	// URL The address of an image or a video: an http:// or https:// one, which Bica fetches (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM or QuickTime, up to 100 MB), or the `url` POST /api/media answered for a file sent to it. Once kept, it is `/api/media/{name}`.
+	// URL The address of an image or a video: an http:// or https:// one, which Bica fetches (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM or QuickTime, up to 500 MB), or the `url` POST /api/media answered for a file sent to it. Once kept, it is `/api/media/{name}`.
 	//
 	// Examples: https://example.com/photo.jpg, /api/media/5f2b…e1.jpg
 	URL FileURL `json:"url"`
@@ -343,10 +343,13 @@ type Media struct {
 // MediaType defines model for MediaType.
 type MediaType string
 
-// MediaUsage The files kept.
+// MediaUsage The files kept, and the largest Bica takes.
 type MediaUsage struct {
 	Bytes int64 `json:"bytes"`
 	Files int   `json:"files"`
+
+	// MaxFileSize The largest file Bica takes, in bytes, fetched or sent to POST /api/media: a populator choosing among a video's sizes takes one under it.
+	MaxFileSize int64 `json:"maxFileSize"`
 }
 
 // Problems defines model for Problems.
@@ -405,7 +408,7 @@ type RedditPost struct {
 	// Subreddit Without "r/", e.g. "portugal".
 	Subreddit string `json:"subreddit"`
 
-	// SubredditIcon The address of an image or a video: an http:// or https:// one, which Bica fetches (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM or QuickTime, up to 100 MB), or the `url` POST /api/media answered for a file sent to it. Once kept, it is `/api/media/{name}`.
+	// SubredditIcon The address of an image or a video: an http:// or https:// one, which Bica fetches (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM or QuickTime, up to 500 MB), or the `url` POST /api/media answered for a file sent to it. Once kept, it is `/api/media/{name}`.
 	//
 	// Examples: https://example.com/photo.jpg, /api/media/5f2b…e1.jpg
 	SubredditIcon FileURL `json:"subredditIcon,omitempty,omitzero"`
@@ -464,7 +467,7 @@ type Status struct {
 	// Latest The latest day with a digest, if any.
 	Latest string `json:"latest,omitempty,omitzero"`
 
-	// Media The files kept.
+	// Media The files kept, and the largest Bica takes.
 	Media MediaUsage `json:"media"`
 
 	// Oldest The oldest day kept, if any.

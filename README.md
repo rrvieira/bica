@@ -64,20 +64,20 @@ For example:
 
 Populators written in Go can use the client generated from the contract, `github.com/rrvieira/bica/api` (`api.NewClientWithResponses`), as [`cmd/sample`](cmd/sample) does. For other languages, `openapi.json` generates one with the usual tools.
 
-Images and videos are fetched from their `http(s)://` addresses: JPEG, PNG, GIF, WebP, AVIF, MP4, WebM and QuickTime, up to 100 MB each. A file Bica can't fetch itself, one behind a sign-in say, is sent to `POST /api/media` first, its type as `Content-Type`; the `url` it answers with goes in the section.
+Images and videos are fetched from their `http(s)://` addresses: JPEG, PNG, GIF, WebP, AVIF, MP4, WebM and QuickTime, up to 500 MB each, as `GET /api/status` tells (`media.maxFileSize`), so that a populator choosing among a video's sizes takes one under it. A file Bica can't fetch itself, one behind a sign-in say, is sent to `POST /api/media` first, its type as `Content-Type`; the `url` it answers with goes in the section.
 
 The rest of the API:
 
-| Request                                     | What                                                     |
-| ------------------------------------------- | -------------------------------------------------------- |
-| `GET /api/digests/{date}`                   | A day's digest: its sections, none before any arrives    |
-| `GET /api/digests/{date}/sections/{key}`    | A section                                                |
-| `DELETE /api/digests/{date}/sections/{key}` | Deletes a section                                        |
-| `GET /api/digests`                          | The days kept, latest first, with their sections' titles |
-| `GET /api/status`                           | Today, the latest day, how many are kept and their media |
-| `GET /api/settings`, `PUT /api/settings`    | How many days are kept                                   |
-| `GET /api/openapi.json`                     | The API's description, which `/docs` shows               |
-| `GET /api/health`                           | `ok` while Bica runs                                     |
+| Request                                     | What                                                                |
+| ------------------------------------------- | ------------------------------------------------------------------- |
+| `GET /api/digests/{date}`                   | A day's digest: its sections, none before any arrives               |
+| `GET /api/digests/{date}/sections/{key}`    | A section                                                           |
+| `DELETE /api/digests/{date}/sections/{key}` | Deletes a section                                                   |
+| `GET /api/digests`                          | The days kept, latest first, with their sections' titles            |
+| `GET /api/status`                           | Today, the latest day, how many are kept, their media and its limit |
+| `GET /api/settings`, `PUT /api/settings`    | How many days are kept                                              |
+| `GET /api/openapi.json`                     | The API's description, which `/docs` shows                          |
+| `GET /api/health`                           | `ok` while Bica runs                                                |
 
 ## Getting started
 

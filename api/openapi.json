@@ -494,7 +494,7 @@
         }
       },
       "TooLarge": {
-        "description": "The body is too large: 16 MB for a section, 100 MB for a file.",
+        "description": "The body is too large: 16 MB for a section, 500 MB for a file.",
         "content": {
           "application/json": {
             "schema": {
@@ -1099,7 +1099,7 @@
       },
       "FileURL": {
         "type": "string",
-        "description": "The address of an image or a video: an http:// or https:// one, which Bica fetches (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM or QuickTime, up to 100 MB), or the `url` POST /api/media answered for a file sent to it. Once kept, it is `/api/media/{name}`.",
+        "description": "The address of an image or a video: an http:// or https:// one, which Bica fetches (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM or QuickTime, up to 500 MB), or the `url` POST /api/media answered for a file sent to it. Once kept, it is `/api/media/{name}`.",
         "examples": [
           "https://example.com/photo.jpg",
           "/api/media/5f2b…e1.jpg"
@@ -1295,10 +1295,11 @@
       },
       "MediaUsage": {
         "type": "object",
-        "description": "The files kept.",
+        "description": "The files kept, and the largest Bica takes.",
         "required": [
           "files",
-          "bytes"
+          "bytes",
+          "maxFileSize"
         ],
         "properties": {
           "files": {
@@ -1307,6 +1308,11 @@
           "bytes": {
             "type": "integer",
             "format": "int64"
+          },
+          "maxFileSize": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The largest file Bica takes, in bytes, fetched or sent to POST /api/media: a populator choosing among a video's sizes takes one under it."
           }
         }
       },
