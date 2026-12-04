@@ -5,6 +5,8 @@ const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'U
 const longDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 const shortDay = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', timeZone: 'UTC' })
 const monthYear = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+const shortDate = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
+const shortDateYear = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 
 /** The day YYYY-MM-DD is, at midnight UTC: days are formatted in UTC. */
 const day = (date: string) => new Date(`${date}T00:00:00Z`)
@@ -17,6 +19,11 @@ export const formatLongDate = (date: string) => longDate.format(day(date))
 
 /** "Wed 2". */
 export const formatShortDay = (date: string) => shortDay.format(day(date))
+
+/** "Wed 2 Dec", or "Wed 2 Dec 2025" when not of the year of today, also
+ *  YYYY-MM-DD. */
+export const formatShortDate = (date: string, today: string) =>
+  (date.slice(0, 4) === today.slice(0, 4) ? shortDate : shortDateYear).format(day(date))
 
 /** "December 2026". */
 export const formatMonth = (date: string) => monthYear.format(day(date))

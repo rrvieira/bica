@@ -113,6 +113,30 @@ func (e RedditPostType) Valid() bool {
 	}
 }
 
+// Defines values for SearchResultType.
+const (
+	SearchResultTypeArticle       SearchResultType = "article"
+	SearchResultTypeInstagramPost SearchResultType = "instagram_post"
+	SearchResultTypeRedditPost    SearchResultType = "reddit_post"
+	SearchResultTypeTweet         SearchResultType = "tweet"
+)
+
+// Valid indicates whether the value is a known member of the SearchResultType enum.
+func (e SearchResultType) Valid() bool {
+	switch e {
+	case SearchResultTypeArticle:
+		return true
+	case SearchResultTypeInstagramPost:
+		return true
+	case SearchResultTypeRedditPost:
+		return true
+	case SearchResultTypeTweet:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for TweetType.
 const (
 	TweetTypeTweet TweetType = "tweet"
@@ -246,6 +270,9 @@ type Error struct {
 	Error string `json:"error"`
 }
 
+// Excerpt A text in parts, those found marked. An ellipsis (…) starts or ends it where its text goes on.
+type Excerpt = []Fragment
+
 // File A file kept.
 type File struct {
 	Height int `json:"height,omitempty,omitzero"`
@@ -265,6 +292,13 @@ type File struct {
 //
 // Examples: https://example.com/photo.jpg, /api/media/5f2b…e1.jpg
 type FileURL = string
+
+// Fragment defines model for Fragment.
+type Fragment struct {
+	// Match Whether it is one of the words found.
+	Match bool   `json:"match,omitempty,omitzero"`
+	Text  string `json:"text"`
+}
 
 // InstagramPost An Instagram post, shown as Instagram does: a carousel when it has several media, cropped to between 4:5 and 1.91:1 as the first is.
 type InstagramPost struct {
@@ -425,6 +459,46 @@ type RedditPost struct {
 // RedditPostType defines model for RedditPost.Type.
 type RedditPostType string
 
+// SearchResult defines model for SearchResult.
+type SearchResult struct {
+	// Date The day of the digest it is in.
+	Date string `json:"date"`
+
+	// Excerpt Some words around those found in its text, or in its comments, or its text's start for a post found by its source; empty when only its title or source has them.
+	Excerpt Excerpt `json:"excerpt"`
+
+	// InComments Whether the excerpt is of its comments: its title and text don't have the words.
+	InComments bool `json:"inComments"`
+
+	// Item Its place among the section's items, from 0.
+	Item int `json:"item"`
+
+	// Section The key of its section.
+	Section      string `json:"section"`
+	SectionTitle string `json:"sectionTitle"`
+
+	// Source Where it is from: the paper, `@account` or `r/subreddit`.
+	//
+	// Examples: Record, @TrollFootball, r/benfica
+	Source string `json:"source"`
+
+	// Title An article's or a Reddit post's title, whole, with the words found marked; empty for the others.
+	Title Excerpt          `json:"title"`
+	Type  SearchResultType `json:"type"`
+}
+
+// SearchResultType defines model for SearchResult.Type.
+type SearchResultType string
+
+// SearchResults defines model for SearchResults.
+type SearchResults struct {
+	// Results Those asked for, after `offset`.
+	Results []SearchResult `json:"results"`
+
+	// Total How many items were found in all.
+	Total int `json:"total"`
+}
+
 // Section A section, as kept: its files are Bica's copies.
 type Section struct {
 	Date    string `json:"date"`
@@ -545,6 +619,18 @@ type NotJSON = Error
 
 // TooLarge defines model for TooLarge.
 type TooLarge = Error
+
+// SearchParams defines parameters for Search.
+type SearchParams struct {
+	// Q What to look for, as typed.
+	Q string `form:"q" json:"q"`
+
+	// Offset How many results to skip: those already shown.
+	Offset int `form:"offset,omitempty" json:"offset,omitempty,omitzero"`
+
+	// Limit How many results to return at most.
+	Limit int `form:"limit,omitempty" json:"limit,omitempty,omitzero"`
+}
 
 // PutSectionJSONRequestBody defines body for PutSection for application/json ContentType.
 type PutSectionJSONRequestBody = SectionInput
@@ -937,6 +1023,15 @@ type ClientInterface interface {
 	// Corresponds with GET /api/openapi.json (the `GetOpenAPI` operationId).
 	GetOpenAPI(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// Search Search the days kept
+	//
+	// Looks for words in every item of the days kept, today's included: articles' titles, leads, kickers, bodies and authors; posts' text on X, and the post quoted; Instagram's captions and places; Reddit's titles, text, flairs and comments; and where each is from: the paper, the account, the subreddit. Front pages and stories, which have no text, aren't searched.
+	//
+	// Case and accents don't count: `eleicoes` finds "Eleições". Each word is found as a word or a word's start (`benfic` finds "Benfica"), and every one must be in the item; words in double quotes are a phrase, found as written.
+	//
+	// Corresponds with GET /api/search (the `Search` operationId).
+	Search(ctx context.Context, params *SearchParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetSettings Get the settings
 	//
 	// Corresponds with GET /api/settings (the `GetSettings` operationId).
@@ -1122,6 +1217,25 @@ func (c *Client) GetMedia(ctx context.Context, name MediaName, reqEditors ...Req
 // Corresponds with GET /api/openapi.json (the `GetOpenAPI` operationId).
 func (c *Client) GetOpenAPI(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetOpenAPIRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// Search Search the days kept
+//
+// Looks for words in every item of the days kept, today's included: articles' titles, leads, kickers, bodies and authors; posts' text on X, and the post quoted; Instagram's captions and places; Reddit's titles, text, flairs and comments; and where each is from: the paper, the account, the subreddit. Front pages and stories, which have no text, aren't searched.
+//
+// Case and accents don't count: `eleicoes` finds "Eleições". Each word is found as a word or a word's start (`benfic` finds "Benfica"), and every one must be in the item; words in double quotes are a phrase, found as written.
+//
+// Corresponds with GET /api/search (the `Search` operationId).
+func (c *Client) Search(ctx context.Context, params *SearchParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSearchRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -1514,6 +1628,72 @@ func NewGetOpenAPIRequest(server string) (*http.Request, error) {
 	return req, nil
 }
 
+// NewSearchRequest constructs an http.Request for the Search method
+func NewSearchRequest(server string, params *SearchParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/search"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "q", params.Q, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "offset", params.Offset, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetSettingsRequest constructs an http.Request for the GetSettings method
 func NewGetSettingsRequest(server string) (*http.Request, error) {
 	var err error
@@ -1731,6 +1911,17 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /api/openapi.json (the `GetOpenAPI` operationId).
 	GetOpenAPIWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetOpenAPIResponse, error)
+
+	// SearchWithResponse Search the days kept
+	//
+	// Looks for words in every item of the days kept, today's included: articles' titles, leads, kickers, bodies and authors; posts' text on X, and the post quoted; Instagram's captions and places; Reddit's titles, text, flairs and comments; and where each is from: the paper, the account, the subreddit. Front pages and stories, which have no text, aren't searched.
+	//
+	// Case and accents don't count: `eleicoes` finds "Eleições". Each word is found as a word or a word's start (`benfic` finds "Benfica"), and every one must be in the item; words in double quotes are a phrase, found as written.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/search (the `Search` operationId).
+	SearchWithResponse(ctx context.Context, params *SearchParams, reqEditors ...RequestEditorFn) (*SearchResponse, error)
 
 	// GetSettingsWithResponse Get the settings
 	//
@@ -2197,6 +2388,54 @@ func (r GetOpenAPIResponse) ContentType() string {
 	return ""
 }
 
+type SearchResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SearchResults
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SearchResponse) GetJSON200() *SearchResults {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r SearchResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetBody returns the raw response body bytes
+func (r SearchResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SearchResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SearchResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SearchResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetSettingsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -2479,6 +2718,23 @@ func (c *ClientWithResponses) GetOpenAPIWithResponse(ctx context.Context, reqEdi
 		return nil, err
 	}
 	return ParseGetOpenAPIResponse(rsp)
+}
+
+// SearchWithResponse Search the days kept
+//
+// Looks for words in every item of the days kept, today's included: articles' titles, leads, kickers, bodies and authors; posts' text on X, and the post quoted; Instagram's captions and places; Reddit's titles, text, flairs and comments; and where each is from: the paper, the account, the subreddit. Front pages and stories, which have no text, aren't searched.
+//
+// Case and accents don't count: `eleicoes` finds "Eleições". Each word is found as a word or a word's start (`benfic` finds "Benfica"), and every one must be in the item; words in double quotes are a phrase, found as written.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/search (the `Search` operationId).
+func (c *ClientWithResponses) SearchWithResponse(ctx context.Context, params *SearchParams, reqEditors ...RequestEditorFn) (*SearchResponse, error) {
+	rsp, err := c.Search(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSearchResponse(rsp)
 }
 
 // GetSettingsWithResponse Get the settings
@@ -2837,6 +3093,39 @@ func ParseGetOpenAPIResponse(rsp *http.Response) (*GetOpenAPIResponse, error) {
 	return response, nil
 }
 
+// ParseSearchResponse parses an HTTP response from a SearchWithResponse call
+func ParseSearchResponse(rsp *http.Response) (*SearchResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SearchResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SearchResults
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGetSettingsResponse parses an HTTP response from a GetSettingsWithResponse call
 func ParseGetSettingsResponse(rsp *http.Response) (*GetSettingsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -2965,6 +3254,9 @@ type ServerInterface interface {
 	// GetOpenAPI Get this description
 	// (GET /api/openapi.json)
 	GetOpenAPI(w http.ResponseWriter, r *http.Request)
+	// Search Search the days kept
+	// (GET /api/search)
+	Search(w http.ResponseWriter, r *http.Request, params SearchParams)
 	// GetSettings Get the settings
 	// (GET /api/settings)
 	GetSettings(w http.ResponseWriter, r *http.Request)
@@ -3198,6 +3490,65 @@ func (siw *ServerInterfaceWrapper) GetOpenAPI(w http.ResponseWriter, r *http.Req
 	handler.ServeHTTP(w, r)
 }
 
+// Search operation middleware
+func (siw *ServerInterfaceWrapper) Search(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SearchParams
+
+	// ------------- Required query parameter "q" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "q", r.URL.Query(), &params.Q, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "q"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "q", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "offset" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "offset", r.URL.Query(), &params.Offset, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "offset"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "offset", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.Search(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetSettings operation middleware
 func (siw *ServerInterfaceWrapper) GetSettings(w http.ResponseWriter, r *http.Request) {
 
@@ -3367,6 +3718,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/media/{name}", wrapper.GetMedia)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/digests", wrapper.ListDays)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/digests/{date}", wrapper.GetDigest)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/search", wrapper.Search)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/settings", wrapper.GetSettings)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/settings", wrapper.PutSettings)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/status", wrapper.GetStatus)

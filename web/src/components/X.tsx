@@ -8,11 +8,11 @@ import { Avatar, Lightbox, MediaView, Verified } from './media'
 import { ShareButton } from './Share'
 
 /** A tweet, as X shows it. */
-export function TweetCard({ tweet: t }: { tweet: Tweet }) {
+export function TweetCard({ tweet: t, id }: { tweet: Tweet; id?: string }) {
   const [open, setOpen] = useState<number | null>(null)
   const media = t.media ?? []
   return (
-    <article className="x-tweet">
+    <article className="x-tweet" id={id}>
       {t.repostedBy && (
         <div className="x-social">
           <Repeat2 size={14} aria-hidden /> {t.repostedBy} reposted

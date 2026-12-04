@@ -8,6 +8,7 @@ export type {
   Comment,
   Cover,
   Day,
+  Fragment,
   Days,
   Digest,
   InstagramPost,
@@ -17,6 +18,8 @@ export type {
   Media,
   QuotedTweet,
   RedditPost,
+  SearchResult,
+  SearchResults,
   Section,
   Settings,
   Status,
@@ -24,7 +27,7 @@ export type {
   Tweet,
 } from './api.gen'
 
-import type { Days, Digest, Settings, Status } from './api.gen'
+import type { Days, Digest, SearchResults, Settings, Status } from './api.gen'
 
 /** What is missing or invalid, by field. */
 export type Problems = ProblemsResponse['problems']
@@ -77,6 +80,10 @@ export const fetchDays = (signal?: AbortSignal) => request<Days>('GET', '/api/di
 /** A day's digest, with no sections before any arrives. */
 export const fetchDigest = (date: string, signal?: AbortSignal) =>
   request<Digest>('GET', `/api/digests/${encodeURIComponent(date)}`, { signal })
+
+/** The items of the days kept that have the words of q, newest first. */
+export const search = (q: string, offset: number, limit: number, signal?: AbortSignal) =>
+  request<SearchResults>('GET', `/api/search?${new URLSearchParams({ q, offset: String(offset), limit: String(limit) })}`, { signal })
 
 export const fetchSettings = (signal?: AbortSignal) => request<Settings>('GET', '/api/settings', { signal })
 

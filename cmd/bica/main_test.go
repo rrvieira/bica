@@ -342,6 +342,38 @@ func TestEndToEnd(t *testing.T) {
 		t.Errorf("days = %+v", days)
 	}
 
+	// A search of every day kept, today's first: the paper's article, and
+	// a post on X about it.
+	var found struct {
+		Total   int `json:"total"`
+		Results []struct {
+			Date         string `json:"date"`
+			Section      string `json:"section"`
+			SectionTitle string `json:"sectionTitle"`
+			Item         int    `json:"item"`
+			Type         string `json:"type"`
+			Title        []struct {
+				Text  string `json:"text"`
+				Match bool   `json:"match"`
+			} `json:"title"`
+		} `json:"results"`
+	}
+	a.call("GET", "/api/search?q=orcamento+municipio", nil, http.StatusOK, &found)
+	if found.Total != 3 || len(found.Results) != 3 || found.Results[1].Section != "x" || found.Results[2].Date != "2026-11-30" {
+		t.Fatalf("found = %+v", found)
+	}
+	if r := found.Results[0]; r.Section != "jornal" || r.SectionTitle != "Diário da Manhã" || r.Item != 0 || r.Type != "article" ||
+		len(r.Title) < 2 || r.Title[0].Text != "Orçamento" || !r.Title[0].Match || r.Title[1].Match {
+		t.Errorf("found today = %+v", r)
+	}
+	a.call("GET", "/api/search?q=orcamento+municipio&offset=2&limit=1", nil, http.StatusOK, &found)
+	if found.Total != 3 || len(found.Results) != 1 || found.Results[0].Date != "2026-11-30" {
+		t.Errorf("the second page = %+v", found)
+	}
+	a.call("GET", "/api/search?q=+%22+", nil, http.StatusBadRequest, nil)
+	a.call("GET", "/api/search", nil, http.StatusBadRequest, nil)
+	a.call("GET", "/api/search?q=a&limit=101", nil, http.StatusBadRequest, nil)
+
 	var spec struct {
 		OpenAPI    string         `json:"openapi"`
 		Paths      map[string]any `json:"paths"`

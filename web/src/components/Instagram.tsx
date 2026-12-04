@@ -11,13 +11,13 @@ import { ShareButton } from './Share'
 const profileOf = (handle: string) => `https://www.instagram.com/${handle}/`
 
 /** An Instagram post, as Instagram shows it. */
-export function InstagramPostCard({ post: p }: { post: InstagramPost }) {
+export function InstagramPostCard({ post: p, id }: { post: InstagramPost; id?: string }) {
   const [more, setMore] = useState(false)
   // Instagram crops posts to between 4:5 and 1.91:1, as the first one is.
   const aspect = Math.min(Math.max(aspectOf(p.media[0]) ?? 1, 0.8), 1.91)
   const profile = profileOf(p.author.handle)
   return (
-    <article className="ig-post">
+    <article className="ig-post" id={id}>
       <header className="ig-head">
         <Avatar className="ig-avatar" src={p.author.avatar} name={p.author.handle} />
         <div className="ig-who">

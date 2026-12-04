@@ -296,6 +296,75 @@
         }
       }
     },
+    "/api/search": {
+      "get": {
+        "operationId": "search",
+        "tags": [
+          "Digests"
+        ],
+        "summary": "Search the days kept",
+        "description": "Looks for words in every item of the days kept, today's included: articles' titles, leads, kickers, bodies and authors; posts' text on X, and the post quoted; Instagram's captions and places; Reddit's titles, text, flairs and comments; and where each is from: the paper, the account, the subreddit. Front pages and stories, which have no text, aren't searched.\n\nCase and accents don't count: `eleicoes` finds \"Eleições\". Each word is found as a word or a word's start (`benfic` finds \"Benfica\"), and every one must be in the item; words in double quotes are a phrase, found as written.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "What to look for, as typed.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "examples": [
+                "eleicoes benfica",
+                "\"rui costa\" reeleito"
+              ]
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "How many results to skip: those already shown.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "How many results to return at most.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The items found, the newest day first, then in the order the day shows them.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResults"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`q` has no word to look for, or `offset` or `limit` is out of bounds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings": {
       "get": {
         "operationId": "getSettings",
@@ -1256,6 +1325,111 @@
           }
         },
         "description": "A section of a day, without its items."
+      },
+      "SearchResults": {
+        "type": "object",
+        "required": [
+          "total",
+          "results"
+        ],
+        "properties": {
+          "total": {
+            "type": "integer",
+            "description": "How many items were found in all."
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchResult"
+            },
+            "description": "Those asked for, after `offset`."
+          }
+        }
+      },
+      "SearchResult": {
+        "type": "object",
+        "required": [
+          "date",
+          "section",
+          "sectionTitle",
+          "item",
+          "type",
+          "source",
+          "title",
+          "excerpt",
+          "inComments"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The day of the digest it is in."
+          },
+          "section": {
+            "type": "string",
+            "description": "The key of its section."
+          },
+          "sectionTitle": {
+            "type": "string"
+          },
+          "item": {
+            "type": "integer",
+            "description": "Its place among the section's items, from 0."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "article",
+              "reddit_post",
+              "tweet",
+              "instagram_post"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "description": "Where it is from: the paper, `@account` or `r/subreddit`.",
+            "examples": [
+              "Record",
+              "@TrollFootball",
+              "r/benfica"
+            ]
+          },
+          "title": {
+            "$ref": "#/components/schemas/Excerpt",
+            "description": "An article's or a Reddit post's title, whole, with the words found marked; empty for the others."
+          },
+          "excerpt": {
+            "$ref": "#/components/schemas/Excerpt",
+            "description": "Some words around those found in its text, or in its comments, or its text's start for a post found by its source; empty when only its title or source has them."
+          },
+          "inComments": {
+            "type": "boolean",
+            "description": "Whether the excerpt is of its comments: its title and text don't have the words."
+          }
+        }
+      },
+      "Excerpt": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Fragment"
+        },
+        "description": "A text in parts, those found marked. An ellipsis (…) starts or ends it where its text goes on."
+      },
+      "Fragment": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "match": {
+            "type": "boolean",
+            "default": false,
+            "description": "Whether it is one of the words found."
+          }
+        }
       },
       "Status": {
         "type": "object",

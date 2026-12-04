@@ -54,20 +54,21 @@ export default function App() {
     settingsDirty.current = dirty
   }, [])
 
-  const open = useCallback((next: Route) => {
+  /** Opens next, at hash if given: `#reddit/3`, a section's item. */
+  const open = useCallback((next: Route, hash = '') => {
     if (next.page !== 'settings' && settingsDirty.current && !window.confirm('Discard the changes to the settings?')) return
-    const path = pathOf(next)
-    if (window.location.pathname !== path) history.pushState(null, '', path)
+    const url = pathOf(next) + hash
+    if (window.location.pathname + (hash && window.location.hash) !== url) history.pushState(null, '', url)
     setRoute(next)
     window.scrollTo(0, 0)
   }, [])
 
-  const openDay = useCallback((date: string | undefined, ev?: MouseEvent) => {
+  const openDay = useCallback((date: string | undefined, ev?: MouseEvent, hash?: string) => {
     if (ev) {
       if (!isPlainClick(ev)) return
       ev.preventDefault()
     }
-    open({ page: 'digest', date })
+    open({ page: 'digest', date }, hash)
   }, [open])
 
   useEffect(() => {

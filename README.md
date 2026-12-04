@@ -12,6 +12,7 @@ Bica is a daily digest of the news, read on one web page with the morning coffee
    - **X**: tweets with their media grids, quoted tweets, link cards and counts.
    - **Instagram**: posts with their carousels, and the row of stories, which play full screen.
 4. Past days are a tap away, and kept for as long as set: 90 days unless changed.
+5. The archive searches them all, today's included: articles, posts, captions and Reddit's comments, whatever the case and accents (`eleicoes` finds "Eleições"), each word by its start, every one needed, and "words in quotes" as a phrase. The results, newest first, show where the words are, and open the day at the item.
 
 Also:
 
@@ -74,6 +75,7 @@ The rest of the API:
 | `GET /api/digests/{date}/sections/{key}`    | A section                                                           |
 | `DELETE /api/digests/{date}/sections/{key}` | Deletes a section                                                   |
 | `GET /api/digests`                          | The days kept, latest first, with their sections' titles            |
+| `GET /api/search?q=…`                       | The items of the days kept that have some words, newest first       |
 | `GET /api/status`                           | Today, the latest day, how many are kept, their media and its limit |
 | `GET /api/settings`, `PUT /api/settings`    | How many days are kept                                              |
 | `GET /api/openapi.json`                     | The API's description, which `/docs` shows                          |

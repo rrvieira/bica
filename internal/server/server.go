@@ -139,6 +139,59 @@ func (s *server) ListDays(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, resp)
 }
 
+// defaultResults is how many results a search returns unless asked.
+const defaultResults = 50
+
+func (s *server) Search(w http.ResponseWriter, r *http.Request, params api.SearchParams) {
+	limit := params.Limit
+	if limit == 0 {
+		limit = defaultResults
+	}
+	switch {
+	case len([]rune(params.Q)) > 200:
+		writeError(w, http.StatusBadRequest, "q is longer than 200 characters")
+		return
+	case params.Offset < 0:
+		writeError(w, http.StatusBadRequest, "offset is negative")
+		return
+	case limit < 1 || limit > 100:
+		writeError(w, http.StatusBadRequest, "limit isn't between 1 and 100")
+		return
+	}
+	hits, total, err := s.Store.Search(r.Context(), params.Q, params.Offset, limit)
+	if errors.Is(err, store.ErrNoWords) {
+		writeError(w, http.StatusBadRequest, "q has no word to look for")
+		return
+	}
+	if err != nil {
+		s.internalError(w, "searching", err)
+		return
+	}
+	resp := api.SearchResults{Total: total, Results: []api.SearchResult{}}
+	for _, h := range hits {
+		resp.Results = append(resp.Results, api.SearchResult{
+			Date:         string(h.Date),
+			Section:      h.Key,
+			SectionTitle: h.SectionTitle,
+			Item:         h.Item,
+			Type:         api.SearchResultType(h.Type),
+			Source:       h.Source,
+			Title:        excerpt(h.Title),
+			Excerpt:      excerpt(h.Excerpt),
+			InComments:   h.InComments,
+		})
+	}
+	writeJSON(w, http.StatusOK, resp)
+}
+
+func excerpt(fs []store.Fragment) api.Excerpt {
+	out := api.Excerpt{}
+	for _, f := range fs {
+		out = append(out, api.Fragment{Text: f.Text, Match: f.Match})
+	}
+	return out
+}
+
 func (s *server) GetDigest(w http.ResponseWriter, r *http.Request, dateParam api.Date) {
 	date, ok := s.date(w, dateParam)
 	if !ok {

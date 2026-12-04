@@ -693,6 +693,30 @@ main {
   text-decoration: underline;
 }
 
+/* The item a search's result opens the day at, marked a moment. */
+
+.found {
+  border-radius: 8px;
+  animation: found 2.5s ease-out;
+}
+
+@keyframes found {
+  from,
+  40% {
+    box-shadow: 0 0 0 3px var(--accent);
+  }
+  to {
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .found {
+    animation: none;
+    box-shadow: 0 0 0 3px var(--accent);
+  }
+}
+
 /* The archive */
 
 .archive-month h2 {
@@ -747,6 +771,119 @@ main {
 
 .archive a svg {
   color: var(--muted);
+}
+
+/* The search, at the archive's top: its results are a list as the days. */
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 4px;
+  padding: 0 4px 0 12px;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.search-box:focus-within {
+  border-color: var(--accent);
+}
+
+.search-box input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  font: inherit;
+  /* 16px at least, or iOS zooms in as it is focused. */
+  font-size: 16px;
+  color: var(--text);
+  background: none;
+  border: 0;
+  outline: none;
+  appearance: none;
+}
+
+.search-box input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search-note {
+  margin: 12px 4px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.search-results ul {
+  transition: opacity 0.15s;
+}
+
+.search-results.loading ul {
+  opacity: 0.6;
+}
+
+.search-results a {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  padding: 12px 16px;
+}
+
+.result-meta {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.result-title {
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.result-excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted);
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.result-where {
+  font-style: italic;
+}
+
+.result-where svg {
+  vertical-align: -2px;
+}
+
+.search-results mark {
+  padding: 0 1px;
+  font-weight: 700;
+  color: var(--text);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  border-radius: 3px;
+}
+
+.search-more {
+  margin: 12px auto 0;
+}
+
+.search-results > .search-more {
+  display: flex;
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* Settings */

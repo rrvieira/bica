@@ -10,7 +10,7 @@ import { ShareButton } from './Share'
 /** A Reddit post, as Reddit shows it, with the comments chosen, folded until
  *  its comments' pill is tapped: a day has dozens of posts, each with up to a
  *  dozen comments, which would make the page several screens per post. */
-export function RedditPostCard({ post: p }: { post: RedditPost }) {
+export function RedditPostCard({ post: p, id }: { post: RedditPost; id?: string }) {
   const [open, setOpen] = useState<number | null>(null)
   const [unfolded, setUnfolded] = useState(false)
   const media = p.media ?? []
@@ -19,7 +19,7 @@ export function RedditPostCard({ post: p }: { post: RedditPost }) {
   const score = p.score ?? 0
   const commentCount = p.commentCount ?? 0
   return (
-    <article className="rd-post">
+    <article className="rd-post" id={id}>
       <header className="rd-head">
         <Avatar className="rd-icon" src={p.subredditIcon} name={p.subreddit} />
         <div className="rd-who">

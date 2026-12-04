@@ -8,7 +8,7 @@ import { ShareButton } from './Share'
 
 /** A news article: the lead one with its image above, the others with it
  *  beside. */
-export function ArticleCard({ article: a, lead }: { article: Article; lead: boolean }) {
+export function ArticleCard({ article: a, lead, id }: { article: Article; lead: boolean; id?: string }) {
   const [open, setOpen] = useState(false)
   const [zoom, setZoom] = useState(false)
   const meta = [a.source, a.author, a.publishedAt && formatAgo(a.publishedAt)].filter(Boolean)
@@ -23,7 +23,7 @@ export function ArticleCard({ article: a, lead }: { article: Article; lead: bool
     a.title
   )
   return (
-    <article className={`news${lead && a.image ? ' lead' : ''}`}>
+    <article className={`news${lead && a.image ? ' lead' : ''}`} id={id}>
       {a.image && (
         <div className="news-image">
           <MediaView media={a.image} onOpen={() => setZoom(true)} />

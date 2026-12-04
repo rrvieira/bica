@@ -2,6 +2,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, Coffee, Inbox, RotateCw } from '
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { fetchDays, fetchDigest, type Days, type Digest } from '../api'
 import { formatLongDate, formatWeekday, plural } from '../format'
+import { itemId } from '../items'
 import { pauseVideos } from '../videos'
 import { SectionView } from './SectionView'
 import { State } from './State'
@@ -114,20 +115,23 @@ export function DigestPage({ date, reloads, onOpenDay }: Props) {
   )
 }
 
-/** The tab the address names (`#reddit`), or the first: a day opened
- *  without one, the arrows to the day before or after included. */
+/** The tab the address names (`#reddit`, or `#reddit/3` for its fourth
+ *  item, as a search's result opens it), or the first: a day opened without
+ *  one, the arrows to the day before or after included. */
 function tabOf(digest: Digest): string {
-  const key = window.location.hash.slice(1)
+  const key = window.location.hash.slice(1).split('/')[0]
   return digest.sections.some((s) => s.key === key) ? key : digest.sections[0].key
 }
+
+/** How far from the window's top a sticky bar's bottom is, once stuck. */
+const stuckBottom = (bar: HTMLElement) => parseFloat(getComputedStyle(bar).top) + bar.offsetHeight
 
 /** Where a section starts: the scroll at which the tabs stick under the top
  *  bar, its top just under them. */
 function topOf(key: string, nav: HTMLElement | null): number {
   const el = document.getElementById(`section-${key}`)
   if (!nav || !el) return window.scrollY
-  const stuck = parseFloat(getComputedStyle(nav).top) + nav.offsetHeight
-  return el.getBoundingClientRect().top + window.scrollY - parseFloat(getComputedStyle(el).marginTop) - stuck
+  return el.getBoundingClientRect().top + window.scrollY - parseFloat(getComputedStyle(el).marginTop) - stuckBottom(nav)
 }
 
 /** The day's sections as tabs, one shown at a time. A tab is put in the page
@@ -165,6 +169,22 @@ function SectionTabs({ digest }: { digest: Digest }) {
   useLayoutEffect(() => {
     const y = scrolls.current.get(shown)
     window.scrollTo(0, y ?? Math.min(window.scrollY, topOf(shown, nav.current)))
+  }, [shown])
+
+  // The item the address names (`#reddit/3`), as a search's result opens
+  // the day: brought under the tabs, and marked a moment. The address then
+  // names the tab only, so that it happens once.
+  useEffect(() => {
+    const [key, item] = window.location.hash.slice(1).split('/')
+    if (key !== shown || item === undefined) return
+    history.replaceState(null, '', `#${key}`)
+    const el = document.getElementById(itemId(key, Number(item)))
+    const bar = nav.current ?? document.querySelector<HTMLElement>('.topbar')
+    if (!el) return
+    window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (bar ? stuckBottom(bar) : 0) - 12)
+    el.classList.add('found')
+    const timer = setTimeout(() => el.classList.remove('found'), 2500)
+    return () => clearTimeout(timer)
   }, [shown])
 
   // Keeps the tab shown in view, without scrolling the page.

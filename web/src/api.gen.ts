@@ -412,6 +412,47 @@ export interface DaySection {
   items: number;
 }
 
+export interface SearchResults {
+  /** How many items were found in all. */
+  total: number;
+  /** Those asked for, after `offset`. */
+  results: SearchResult[];
+}
+
+export interface SearchResult {
+  /**
+   * The day of the digest it is in.
+   * @format date
+   */
+  date: string;
+  /** The key of its section. */
+  section: string;
+  sectionTitle: string;
+  /** Its place among the section's items, from 0. */
+  item: number;
+  type: "article" | "reddit_post" | "tweet" | "instagram_post";
+  /** Where it is from: the paper, `@account` or `r/subreddit`. */
+  source: string;
+  /** An article's or a Reddit post's title, whole, with the words found marked; empty for the others. */
+  title: Excerpt;
+  /** Some words around those found in its text, or in its comments, or its text's start for a post found by its source; empty when only its title or source has them. */
+  excerpt: Excerpt;
+  /** Whether the excerpt is of its comments: its title and text don't have the words. */
+  inComments: boolean;
+}
+
+/** A text in parts, those found marked. An ellipsis (…) starts or ends it where its text goes on. */
+export type Excerpt = Fragment[];
+
+export interface Fragment {
+  text: string;
+  /**
+   * Whether it is one of the words found.
+   * @default false
+   */
+  match?: boolean;
+}
+
 export interface Status {
   /**
    * Bica's today.

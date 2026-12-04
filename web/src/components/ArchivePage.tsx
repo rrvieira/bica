@@ -2,17 +2,26 @@ import { CalendarDays, ChevronRight } from 'lucide-react'
 import { useEffect, useState, type MouseEvent } from 'react'
 import { fetchDays, type Days } from '../api'
 import { formatMonth, formatShortDay, plural } from '../format'
+import { SearchBox, SearchResults } from './Search'
 import { State } from './State'
 
 interface Props {
   reloads: number
-  onOpenDay: (date: string | undefined, ev: MouseEvent) => void
+  /** Opens a day, at hash if given: a section's item. */
+  onOpenDay: (date: string | undefined, ev: MouseEvent, hash?: string) => void
 }
 
-/** The days kept, by month, latest first. */
+/** The days kept, by month, latest first, and a search of them all, whose
+ *  results take their place while it has words. */
 export function ArchivePage({ reloads, onOpenDay }: Props) {
   const [days, setDays] = useState<Days | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // In the address too, for Back to come back to the results.
+  const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '')
+  const changeQuery = (q: string) => {
+    setQuery(q)
+    history.replaceState(null, '', q.trim() ? `/archive?${new URLSearchParams({ q })}` : '/archive')
+  }
 
   useEffect(() => {
     const ctrl = new AbortController()
@@ -45,7 +54,11 @@ export function ArchivePage({ reloads, onOpenDay }: Props) {
 
   return (
     <div className="archive">
-      {months.map((m) => (
+      <SearchBox value={query} onChange={changeQuery} />
+      {query.trim() ? (
+        <SearchResults query={query} today={days.today} onOpenDay={onOpenDay} />
+      ) : (
+        months.map((m) => (
         <section key={m.month} className="archive-month">
           <h2>{m.month}</h2>
           <ul>
@@ -64,7 +77,8 @@ export function ArchivePage({ reloads, onOpenDay }: Props) {
             })}
           </ul>
         </section>
-      ))}
+        ))
+      )}
     </div>
   )
 }

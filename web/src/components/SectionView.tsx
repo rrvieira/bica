@@ -1,31 +1,35 @@
 import type { Article, Cover, InstagramPost, InstagramStories, Item, RedditPost, Section, Tweet } from '../api'
 import { formatTime } from '../format'
+import { itemId } from '../items'
 import { InstagramPostCard, StoriesTray } from './Instagram'
 import { ArticleCard, Covers } from './News'
 import { RedditPostCard } from './Reddit'
 import { TweetCard } from './X'
 
 /** Consecutive items of a type, which show together: covers in a row,
- *  stories in a tray, tweets in a feed. */
-type Group =
+ *  stories in a tray, tweets in a feed. Start is the first's place among
+ *  the section's items. */
+type Group = { start: number } & (
   | { type: 'article'; items: Article[] }
   | { type: 'cover'; items: Cover[] }
   | { type: 'reddit_post'; items: RedditPost[] }
   | { type: 'tweet'; items: Tweet[] }
   | { type: 'instagram_post'; items: InstagramPost[] }
   | { type: 'instagram_stories'; items: InstagramStories[] }
+)
 
 function groupItems(items: Item[]): Group[] {
   const groups: Group[] = []
-  for (const item of items) {
+  items.forEach((item, i) => {
     const last = groups[groups.length - 1]
     if (last && last.type === item.type) (last.items as Item[]).push(item)
-    else groups.push({ type: item.type, items: [item] } as Group)
-  }
+    else groups.push({ type: item.type, items: [item], start: i } as Group)
+  })
   return groups
 }
 
-function GroupView({ group, first }: { group: Group; first: boolean }) {
+function GroupView({ group, first, sectionKey }: { group: Group; first: boolean; sectionKey: string }) {
+  const id = (i: number) => itemId(sectionKey, group.start + i)
   switch (group.type) {
     case 'cover':
       return <Covers covers={group.items} />
@@ -35,7 +39,7 @@ function GroupView({ group, first }: { group: Group; first: boolean }) {
       return (
         <div className="news-list">
           {group.items.map((a, i) => (
-            <ArticleCard key={i} article={a} lead={first && i === 0} />
+            <ArticleCard key={i} article={a} lead={first && i === 0} id={id(i)} />
           ))}
         </div>
       )
@@ -43,7 +47,7 @@ function GroupView({ group, first }: { group: Group; first: boolean }) {
       return (
         <div className="rd-feed">
           {group.items.map((p, i) => (
-            <RedditPostCard key={i} post={p} />
+            <RedditPostCard key={i} post={p} id={id(i)} />
           ))}
         </div>
       )
@@ -51,7 +55,7 @@ function GroupView({ group, first }: { group: Group; first: boolean }) {
       return (
         <div className="x-feed">
           {group.items.map((t, i) => (
-            <TweetCard key={i} tweet={t} />
+            <TweetCard key={i} tweet={t} id={id(i)} />
           ))}
         </div>
       )
@@ -59,7 +63,7 @@ function GroupView({ group, first }: { group: Group; first: boolean }) {
       return (
         <div className="ig-feed">
           {group.items.map((p, i) => (
-            <InstagramPostCard key={i} post={p} />
+            <InstagramPostCard key={i} post={p} id={id(i)} />
           ))}
         </div>
       )
@@ -94,7 +98,7 @@ export function SectionView({ section, tabbed, hidden }: SectionProps) {
       {section.summary && <p className="section-summary">{section.summary}</p>}
       {groups.length === 0 && <p className="section-empty">Nothing today.</p>}
       {groups.map((g, i) => (
-        <GroupView key={i} group={g} first={i === firstArticles} />
+        <GroupView key={i} group={g} first={i === firstArticles} sectionKey={section.key} />
       ))}
     </section>
   )

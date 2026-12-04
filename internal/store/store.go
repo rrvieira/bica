@@ -45,7 +45,26 @@ var migrations = [][]string{
 	PRIMARY KEY (date, key)
 )`,
 	},
+	{
+		// The search's index (2026-12-04): what a search looks in of each
+		// item with text, digest.Doc, in search, whose rowid is the item's
+		// id in search_items, which says where it is. Open fills it with the
+		// digests kept before.
+		`CREATE TABLE search_items (
+	id   INTEGER PRIMARY KEY,
+	date TEXT NOT NULL,
+	key  TEXT NOT NULL,
+	item INTEGER NOT NULL,
+	type TEXT NOT NULL
+)`,
+		`CREATE INDEX search_items_by_section ON search_items (date, key)`,
+		// Case and accents don't count: "eleicoes" finds "Eleições".
+		`CREATE VIRTUAL TABLE search USING fts5 (source, title, text, comments, tokenize = 'unicode61 remove_diacritics 2')`,
+	},
 }
+
+// searchSince is the version that added the search's index.
+const searchSince = 2
 
 // Section is a section of a day's digest, as stored.
 type Section struct {
@@ -91,34 +110,42 @@ func Open(ctx context.Context, path string) (*Store, error) {
 	// SQLITE_BUSY errors altogether.
 	db.SetMaxOpenConns(1)
 
-	if err := migrate(ctx, db); err != nil {
+	was, err := migrate(ctx, db)
+	if err != nil {
 		return nil, errors.Join(fmt.Errorf("store: initializing %s: %w", path, err), db.Close())
 	}
-	return &Store{db: db, now: time.Now}, nil
+	s := &Store{db: db, now: time.Now}
+	if was < searchSince {
+		if err := s.indexAll(ctx); err != nil {
+			return nil, errors.Join(fmt.Errorf("store: initializing %s: %w", path, err), db.Close())
+		}
+	}
+	return s, nil
 }
 
-// migrate runs the migrations db has not run yet, each in a transaction.
-func migrate(ctx context.Context, db *sql.DB) error {
-	var version int
-	if err := db.QueryRowContext(ctx, `PRAGMA user_version`).Scan(&version); err != nil {
-		return err
+// migrate runs the migrations db has not run yet, each in a transaction,
+// and returns the version it had.
+func migrate(ctx context.Context, db *sql.DB) (int, error) {
+	var was int
+	if err := db.QueryRowContext(ctx, `PRAGMA user_version`).Scan(&was); err != nil {
+		return 0, err
 	}
-	for ; version < len(migrations); version++ {
+	for version := was; version < len(migrations); version++ {
 		tx, err := db.BeginTx(ctx, nil)
 		if err != nil {
-			return err
+			return 0, err
 		}
 		// PRAGMA statements take no parameters.
 		for _, stmt := range append(migrations[version], fmt.Sprintf(`PRAGMA user_version = %d`, version+1)) {
 			if _, err := tx.ExecContext(ctx, stmt); err != nil {
-				return errors.Join(fmt.Errorf("migrating to version %d: %w", version+1, err), tx.Rollback())
+				return 0, errors.Join(fmt.Errorf("migrating to version %d: %w", version+1, err), tx.Rollback())
 			}
 		}
 		if err := tx.Commit(); err != nil {
-			return err
+			return 0, err
 		}
 	}
-	return nil
+	return was, nil
 }
 
 // Close closes the database.
@@ -162,7 +189,7 @@ ON CONFLICT (id) DO UPDATE SET value = excluded.value, updated_at = excluded.upd
 }
 
 // PutSection stores sec in place of the section of its key on its day, if
-// any.
+// any, and its items in the search's index in place of that one's.
 func (s *Store) PutSection(ctx context.Context, sec Section) error {
 	media := sec.Media
 	if media == nil {
@@ -172,13 +199,26 @@ func (s *Store) PutSection(ctx context.Context, sec Section) error {
 	if err != nil {
 		return fmt.Errorf("store: saving section %s of %s: %w", sec.Key, sec.Date, err)
 	}
-	if _, err := s.db.ExecContext(ctx,
-		`INSERT INTO sections (date, key, title, position, summary, items, item_count, media, updated_at)
+	docs, err := digest.Docs(sec.Items)
+	if err != nil {
+		return fmt.Errorf("store: saving section %s of %s: %w", sec.Key, sec.Date, err)
+	}
+	err = s.inTx(ctx, func(tx *sql.Tx) error {
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO sections (date, key, title, position, summary, items, item_count, media, updated_at)
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT (date, key) DO UPDATE SET title = excluded.title, position = excluded.position, summary = excluded.summary,
 	items = excluded.items, item_count = excluded.item_count, media = excluded.media, updated_at = excluded.updated_at`,
-		string(sec.Date), sec.Key, sec.Title, sec.Order, sec.Summary, string(sec.Items), sec.ItemCount, string(b), sec.UpdatedAt.UTC(),
-	); err != nil {
+			string(sec.Date), sec.Key, sec.Title, sec.Order, sec.Summary, string(sec.Items), sec.ItemCount, string(b), sec.UpdatedAt.UTC(),
+		); err != nil {
+			return err
+		}
+		if err := unindex(ctx, tx, `date = ? AND key = ?`, string(sec.Date), sec.Key); err != nil {
+			return err
+		}
+		return index(ctx, tx, sec.Date, sec.Key, docs)
+	})
+	if err != nil {
 		return fmt.Errorf("store: saving section %s of %s: %w", sec.Key, sec.Date, err)
 	}
 	return nil
@@ -274,11 +314,17 @@ func (s *Store) Days(ctx context.Context) ([]Day, error) {
 // DeleteSection deletes the section of the given key on the given day. It
 // reports false when there was none.
 func (s *Store) DeleteSection(ctx context.Context, date digest.Date, key string) (bool, error) {
-	res, err := s.db.ExecContext(ctx, `DELETE FROM sections WHERE date = ? AND key = ?`, string(date), key)
-	if err != nil {
-		return false, fmt.Errorf("store: deleting section %s of %s: %w", key, date, err)
-	}
-	n, err := res.RowsAffected()
+	var n int64
+	err := s.inTx(ctx, func(tx *sql.Tx) error {
+		res, err := tx.ExecContext(ctx, `DELETE FROM sections WHERE date = ? AND key = ?`, string(date), key)
+		if err != nil {
+			return err
+		}
+		if n, err = res.RowsAffected(); err != nil {
+			return err
+		}
+		return unindex(ctx, tx, `date = ? AND key = ?`, string(date), key)
+	})
 	if err != nil {
 		return false, fmt.Errorf("store: deleting section %s of %s: %w", key, date, err)
 	}
@@ -293,8 +339,10 @@ func (s *Store) DeleteBefore(ctx context.Context, date digest.Date) (int, error)
 		if err := tx.QueryRowContext(ctx, `SELECT COUNT(DISTINCT date) FROM sections WHERE date < ?`, string(date)).Scan(&days); err != nil {
 			return err
 		}
-		_, err := tx.ExecContext(ctx, `DELETE FROM sections WHERE date < ?`, string(date))
-		return err
+		if _, err := tx.ExecContext(ctx, `DELETE FROM sections WHERE date < ?`, string(date)); err != nil {
+			return err
+		}
+		return unindex(ctx, tx, `date < ?`, string(date))
 	})
 	if err != nil {
 		return 0, fmt.Errorf("store: deleting the digests before %s: %w", date, err)
