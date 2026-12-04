@@ -31,14 +31,14 @@ curl -X PUT http://<host>:7883/api/digests/today/sections/reddit \
 
 The date is `YYYY-MM-DD`, or `today`, which is Bica's (its `TZ`). The key names the section: lowercase letters, digits and dashes. A section is a title, an `order` (lowest first), an optional `summary`, and its items, each of one of these types:
 
-| `type`              | What                           | Shown as                                                                |
-| ------------------- | ------------------------------ | ----------------------------------------------------------------------- |
-| `article`           | A news article                 | Kicker, title, summary, image, source; its body, in Markdown, on demand |
-| `cover`             | A newspaper's front page       | Consecutive covers in a row, larger when tapped                         |
-| `reddit_post`       | A Reddit post                  | As on Reddit, with the comments chosen as threads                       |
-| `tweet`             | A post on X                    | As on X: media, quoted tweet, link card, counts                         |
-| `instagram_post`    | An Instagram post              | As on Instagram, a carousel when it has several media                   |
-| `instagram_stories` | An Instagram account's stories | Consecutive accounts in the row of stories, played full screen          |
+| `type`              | What                           | Shown as                                                                                              |
+| ------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `article`           | A news article                 | Kicker, title, summary, image, source, a padlock if for subscribers; its body, in Markdown, on demand |
+| `cover`             | A newspaper's front page       | Consecutive covers in a row, larger when tapped                                                       |
+| `reddit_post`       | A Reddit post                  | As on Reddit, with the comments chosen as threads                                                     |
+| `tweet`             | A post on X                    | As on X: media, quoted tweet, link card, counts                                                       |
+| `instagram_post`    | An Instagram post              | As on Instagram, a carousel when it has several media                                                 |
+| `instagram_stories` | An Instagram account's stories | Consecutive accounts in the row of stories, played full screen                                        |
 
 For example:
 

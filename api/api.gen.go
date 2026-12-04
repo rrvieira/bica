@@ -150,6 +150,12 @@ type Article struct {
 	// Body Longer text, shown on demand. Markdown.
 	Body string `json:"body,omitempty,omitzero"`
 
+	// Cut Only its start came, the rest being for the site's subscribers: its summary and body are of that start. Marked as forSubscribers is, and said at the end of its body.
+	Cut bool `json:"cut,omitempty,omitzero"`
+
+	// ForSubscribers The site sells it to its subscribers: its page may ask for a login, or show only its start. Marked with a padlock.
+	ForSubscribers bool `json:"forSubscribers,omitempty,omitzero"`
+
 	// Image An image or a video, which Bica fetches and keeps.
 	Image Media `json:"image,omitempty,omitzero"`
 

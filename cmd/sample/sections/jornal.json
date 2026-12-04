@@ -30,7 +30,8 @@
       "summary": "Cresce apenas em rochas vulcânicas acima dos 800 metros e foi encontrada por acaso durante um levantamento de aves.",
       "image": { "url": "sample:photo/4" },
       "source": "Diário da Manhã",
-      "publishedAt": "2026-12-01T16:20:00Z"
+      "publishedAt": "2026-12-01T16:20:00Z",
+      "forSubscribers": true
     },
     {
       "type": "article",

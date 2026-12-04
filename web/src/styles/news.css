@@ -199,3 +199,15 @@
   font-size: 16px;
   line-height: 1.55;
 }
+
+.news-lock {
+  display: inline-flex;
+  margin-right: 5px;
+  vertical-align: -2px;
+}
+
+.news-cut {
+  margin: 12px 0 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}

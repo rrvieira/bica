@@ -35,7 +35,9 @@
       "image": { "url": "sample:photo/2" },
       "source": "Bola Diária",
       "publishedAt": "2026-12-02T05:30:00Z",
-      "body": "O jogador, de 23 anos, leva **11 golos** em 13 jogos esta época, mais do que em toda a anterior.\n\nSegundo o jornal, os três clubes já enviaram observadores aos últimos quatro jogos. O clube nega qualquer proposta formal:\n\n> Não recebemos nada por escrito. Quem o quiser sabe o valor.\n\nO mercado de inverno abre a 2 de janeiro."
+      "body": "O jogador, de 23 anos, leva **11 golos** em 13 jogos esta época, mais do que em toda a anterior.",
+      "forSubscribers": true,
+      "cut": true
     },
     {
       "type": "article",

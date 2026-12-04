@@ -28,7 +28,8 @@ func TestParseNormalizes(t *testing.T) {
 		"title": " Social ",
 		"order": 30,
 		"items": [
-			{"type": "article", "title": "Title ", "image": {"url": "https://img.test/a.jpg"}, "publishedAt": "2026-12-02T06:30:00Z"},
+			{"type": "article", "title": "Title ", "image": {"url": "https://img.test/a.jpg"}, "publishedAt": "2026-12-02T06:30:00Z",
+			 "forSubscribers": true, "cut": false},
 			{"type": "cover", "source": "Record", "image": {"url": "/api/media/abc.jpg"}},
 			{"type": "reddit_post", "subreddit": "r/portugal", "author": "u/someone", "title": "Hello", "score": -3,
 			 "comments": [{"author": "/u/other", "text": "Hi", "replies": [{"author": "someone", "text": "Hey"}]}]},
@@ -44,7 +45,7 @@ func TestParseNormalizes(t *testing.T) {
 	if s.Title != "Social" || s.Order != 30 || len(s.Items) != 6 {
 		t.Fatalf("section = %+v", s)
 	}
-	if a := s.Items[0].(*api.Article); a.Title != "Title" || a.PublishedAt.IsZero() {
+	if a := s.Items[0].(*api.Article); a.Title != "Title" || a.PublishedAt.IsZero() || !a.ForSubscribers || a.Cut {
 		t.Errorf("article = %+v", a)
 	}
 	p := s.Items[2].(*api.RedditPost)
@@ -63,13 +64,13 @@ func TestParseNormalizes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{`"type":"article"`, `"type":"cover"`, `"type":"reddit_post"`, `"type":"tweet"`, `"type":"instagram_post"`, `"type":"instagram_stories"`} {
+	for _, want := range []string{`"forSubscribers":true`, `"type":"article"`, `"type":"cover"`, `"type":"reddit_post"`, `"type":"tweet"`, `"type":"instagram_post"`, `"type":"instagram_stories"`} {
 		if !strings.Contains(string(b), want) {
 			t.Errorf("encoded section lacks %s: %s", want, b)
 		}
 	}
-	if strings.Contains(string(b), `"createdAt"`) || strings.Contains(string(b), `"link"`) || strings.Contains(string(b), `"quoted":{}`) {
-		t.Errorf("zero times were encoded: %s", b)
+	if strings.Contains(string(b), `"createdAt"`) || strings.Contains(string(b), `"link"`) || strings.Contains(string(b), `"quoted":{}`) || strings.Contains(string(b), `"cut"`) {
+		t.Errorf("zero values were encoded: %s", b)
 	}
 }
 

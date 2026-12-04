@@ -1,4 +1,4 @@
-import { Share } from 'lucide-react'
+import { Lock, Share } from 'lucide-react'
 import { useState } from 'react'
 import type { Article, Cover } from '../api'
 import { formatAgo } from '../format'
@@ -12,6 +12,9 @@ export function ArticleCard({ article: a, lead }: { article: Article; lead: bool
   const [open, setOpen] = useState(false)
   const [zoom, setZoom] = useState(false)
   const meta = [a.source, a.author, a.publishedAt && formatAgo(a.publishedAt)].filter(Boolean)
+  // A cut article is for subscribers too, whether or not the site said so.
+  const locked = a.forSubscribers || a.cut
+  const lockLabel = a.cut ? 'For subscribers: only its start came' : 'For subscribers'
   const title = a.url ? (
     <a href={a.url} target="_blank" rel="noreferrer">
       {a.title}
@@ -32,15 +35,25 @@ export function ArticleCard({ article: a, lead }: { article: Article; lead: bool
           <h3 className="news-title">{title}</h3>
           {a.summary && <p className="news-summary">{a.summary}</p>}
         </div>
-        {(meta.length > 0 || a.url) && (
+        {(meta.length > 0 || a.url || locked) && (
           <div className="news-meta">
-            <span>{meta.join(' · ')}</span>
+            <span>
+              {locked && (
+                <span className="news-lock" role="img" aria-label={lockLabel} title={lockLabel}>
+                  <Lock size={13} aria-hidden />
+                </span>
+              )}
+              {meta.join(' · ')}
+            </span>
             {a.url && <ShareButton className="news-share" url={a.url} icon={<Share size={15} aria-hidden />} size={15} />}
           </div>
         )}
         {a.body &&
           (open ? (
-            <Markdown className="news-text" text={a.body} />
+            <>
+              <Markdown className="news-text" text={a.body} />
+              {a.cut && <p className="news-cut">Only its start came: the rest is for subscribers.</p>}
+            </>
           ) : (
             <button type="button" className="news-more" onClick={() => setOpen(true)}>
               Read more

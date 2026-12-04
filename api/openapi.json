@@ -636,6 +636,16 @@
           "publishedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "forSubscribers": {
+            "type": "boolean",
+            "default": false,
+            "description": "The site sells it to its subscribers: its page may ask for a login, or show only its start. Marked with a padlock."
+          },
+          "cut": {
+            "type": "boolean",
+            "default": false,
+            "description": "Only its start came, the rest being for the site's subscribers: its summary and body are of that start. Marked as forSubscribers is, and said at the end of its body."
           }
         }
       },
