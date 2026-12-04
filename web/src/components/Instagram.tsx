@@ -6,13 +6,16 @@ import { PlainText } from '../text'
 import { aspectOf, useScrollLock } from '../util'
 import { pauseVideos } from '../videos'
 import { Avatar, Carousel, Verified } from './media'
+import { ShareButton } from './Share'
+
+const profileOf = (handle: string) => `https://www.instagram.com/${handle}/`
 
 /** An Instagram post, as Instagram shows it. */
 export function InstagramPostCard({ post: p }: { post: InstagramPost }) {
   const [more, setMore] = useState(false)
   // Instagram crops posts to between 4:5 and 1.91:1, as the first one is.
   const aspect = Math.min(Math.max(aspectOf(p.media[0]) ?? 1, 0.8), 1.91)
-  const profile = `https://www.instagram.com/${p.author.handle}/`
+  const profile = profileOf(p.author.handle)
   return (
     <article className="ig-post">
       <header className="ig-head">
@@ -30,7 +33,7 @@ export function InstagramPostCard({ post: p }: { post: InstagramPost }) {
       </header>
       <Carousel className="ig-media" media={p.media} aspect={aspect} dots />
       <div className="ig-actions">
-        <Send size={22} aria-label="Share" />
+        {p.url && <ShareButton className="ig-share" url={p.url} icon={<Send size={22} aria-hidden />} size={22} />}
       </div>
       {!!p.likes && <div className="ig-likes">{formatCount(p.likes)} likes</div>}
       {p.caption && (
@@ -240,6 +243,8 @@ function StoryViewer({ accounts, start, onSeen, onClose }: ViewerProps) {
               {account.author.verified && <Verified size={14} />}
               {story.createdAt && <span className="ig-story-time">{instagramAgo(story.createdAt)}</span>}
               <span className="ig-story-buttons">
+                {/* A story has no link of its own: its account's page. */}
+                <ShareButton url={profileOf(account.author.handle)} icon={<Send size={22} aria-hidden />} size={22} />
                 {story.media.type === 'video' && (
                   <button type="button" aria-label={muted ? 'Unmute' : 'Mute'} onClick={() => setMuted((m) => !m)}>
                     {muted ? <VolumeX size={22} /> : <Volume2 size={22} />}

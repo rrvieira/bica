@@ -1,8 +1,10 @@
+import { Share } from 'lucide-react'
 import { useState } from 'react'
 import type { Article, Cover } from '../api'
 import { formatAgo } from '../format'
 import { Markdown } from '../text'
 import { Lightbox, MediaView } from './media'
+import { ShareButton } from './Share'
 
 /** A news article: the lead one with its image above, the others with it
  *  beside. */
@@ -28,7 +30,12 @@ export function ArticleCard({ article: a, lead }: { article: Article; lead: bool
         {a.kicker && <p className="news-kicker">{a.kicker}</p>}
         <h3 className="news-title">{title}</h3>
         {a.summary && <p className="news-summary">{a.summary}</p>}
-        {meta.length > 0 && <p className="news-meta">{meta.join(' · ')}</p>}
+        {(meta.length > 0 || a.url) && (
+          <div className="news-meta">
+            <span>{meta.join(' · ')}</span>
+            {a.url && <ShareButton className="news-share" url={a.url} icon={<Share size={15} aria-hidden />} size={15} />}
+          </div>
+        )}
         {a.body &&
           (open ? (
             <Markdown className="news-text" text={a.body} />

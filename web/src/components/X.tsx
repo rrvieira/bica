@@ -5,6 +5,7 @@ import { domainOf, formatCompact, xAgo } from '../format'
 import { PlainText } from '../text'
 import { aspectOf } from '../util'
 import { Avatar, Lightbox, MediaView, Verified } from './media'
+import { ShareButton } from './Share'
 
 /** A tweet, as X shows it. */
 export function TweetCard({ tweet: t }: { tweet: Tweet }) {
@@ -42,9 +43,7 @@ export function TweetCard({ tweet: t }: { tweet: Tweet }) {
             <XAction icon={<Repeat2 size={18} />} count={t.reposts} label="Reposts" className="repost" />
             <XAction icon={<Heart size={18} />} count={t.likes} label="Likes" className="like" />
             <XAction icon={<ChartNoAxesColumn size={18} />} count={t.views} label="Views" />
-            <span className="x-action-end">
-              <Share size={18} aria-hidden />
-            </span>
+            {t.url && <ShareButton className="x-share" url={t.url} icon={<Share size={18} aria-hidden />} size={18} />}
           </div>
         </div>
       </div>

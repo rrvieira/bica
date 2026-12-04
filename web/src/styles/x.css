@@ -274,7 +274,12 @@ a.x-time:hover {
   min-width: 52px;
 }
 
-.x-action-end {
-  display: inline-flex;
-  gap: 12px;
+/* A target larger than the icon, without moving it. */
+.x-share {
+  margin: -8px;
+  padding: 8px;
+}
+
+.x-share:hover {
+  color: var(--link);
 }

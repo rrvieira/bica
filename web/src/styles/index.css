@@ -62,6 +62,18 @@ button {
   color: inherit;
 }
 
+/* The share buttons (Share.tsx) take the look of the icon or pill they stand
+   for: weightless, so that the feeds' own styles win. */
+:where(.share) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
 code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.9em;

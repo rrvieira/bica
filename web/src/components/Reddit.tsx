@@ -5,6 +5,7 @@ import { bareURL, domainOf, formatCompact, redditAgo } from '../format'
 import { Markdown } from '../text'
 import { aspectOf } from '../util'
 import { Avatar, Carousel, Lightbox, MediaView } from './media'
+import { ShareButton } from './Share'
 
 /** A Reddit post, as Reddit shows it, with the comments chosen, folded until
  *  its comments' pill is tapped: a day has dozens of posts, each with up to a
@@ -72,10 +73,7 @@ export function RedditPostCard({ post: p }: { post: RedditPost }) {
             <span>{formatCompact(commentCount)}</span>
           </a>
         )}
-        <span className="rd-pill">
-          <Share size={16} aria-hidden />
-          <span>Share</span>
-        </span>
+        {p.url && <ShareButton className="rd-pill" url={p.url} icon={<Share size={16} aria-hidden />} size={16} text />}
       </footer>
 
       {unfolded && (
