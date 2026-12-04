@@ -77,6 +77,17 @@
   white-space: nowrap;
 }
 
+.x-who {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+a.x-who:hover .x-name {
+  text-decoration: underline;
+}
+
 .x-name {
   overflow: hidden;
   font-weight: 700;

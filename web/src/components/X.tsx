@@ -20,7 +20,7 @@ export function TweetCard({ tweet: t }: { tweet: Tweet }) {
       <div className="x-row">
         <Avatar className="x-avatar" src={t.author.avatar} name={t.author.name || t.author.handle} />
         <div className="x-main">
-          <XHead tweet={t} />
+          <XHead tweet={t} nameHref={t.author.handle ? `https://x.com/${t.author.handle}` : undefined} />
           {t.replyTo && (
             <div className="x-replying">
               Replying to{' '}
@@ -54,14 +54,27 @@ export function TweetCard({ tweet: t }: { tweet: Tweet }) {
   )
 }
 
-/** Who posted it, and when. */
-function XHead({ tweet: t, small }: { tweet: Tweet | Quoted; small?: boolean }) {
-  return (
-    <div className="x-head">
-      {small && <Avatar className="x-avatar small" src={t.author.avatar} name={t.author.name || t.author.handle} />}
+/** Who posted it, and when. The name and handle lead to nameHref: the
+ *  author's profile for a tweet, as on X, but the quoted tweet itself for a
+ *  quote, which has nothing else to open it by. */
+function XHead({ tweet: t, small, nameHref }: { tweet: Tweet | Quoted; small?: boolean; nameHref?: string }) {
+  const who = (
+    <>
       <span className="x-name">{t.author.name || t.author.handle}</span>
       {t.author.verified && <Verified size={small ? 16 : 18} />}
       <span className="x-handle">@{t.author.handle}</span>
+    </>
+  )
+  return (
+    <div className="x-head">
+      {small && <Avatar className="x-avatar small" src={t.author.avatar} name={t.author.name || t.author.handle} />}
+      {nameHref ? (
+        <a className="x-who" href={nameHref} target="_blank" rel="noreferrer">
+          {who}
+        </a>
+      ) : (
+        <span className="x-who">{who}</span>
+      )}
       {t.createdAt && (
         <>
           <span className="x-dot">·</span>
@@ -135,7 +148,7 @@ function QuotedTweet({ tweet: t }: { tweet: Quoted }) {
   const media = t.media ?? []
   const body = (
     <>
-      <XHead tweet={t} small />
+      <XHead tweet={t} small nameHref={t.url} />
       {t.text && (
         <div className="x-text">
           <PlainText text={t.text} network="x" />
