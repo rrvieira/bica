@@ -227,11 +227,50 @@
   background: #000;
 }
 
+/* The story, and the buttons to skip accounts at its sides. */
+.ig-stage {
+  position: relative;
+}
+
+.ig-skip {
+  display: none;
+}
+
+/* Wide, the story leaves room at its sides for the buttons that skip an
+   account: there is no swiping with a mouse. */
 @media (min-width: 600px) {
   .ig-story {
-    height: min(94dvh, calc(100vw * 16 / 9));
-    width: min(100vw, calc(94dvh * 9 / 16));
+    height: min(94dvh, calc((100vw - 144px) * 16 / 9));
+    width: min(100vw - 144px, calc(94dvh * 9 / 16));
     border-radius: 10px;
+  }
+
+  .ig-skip {
+    position: absolute;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    color: #262626;
+    background: #ffffffd9;
+    border: 0;
+    border-radius: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+  }
+
+  .ig-skip:hover {
+    background: #fff;
+  }
+
+  .ig-skip.prev {
+    right: calc(100% + 18px);
+  }
+
+  .ig-skip.next {
+    left: calc(100% + 18px);
   }
 }
 
@@ -240,7 +279,9 @@
   inset: 0;
   display: grid;
   place-items: center;
-  touch-action: manipulation;
+  /* The swipes are the viewer's: a drag the browser took as a pan would
+     cancel the pointer. */
+  touch-action: none;
   cursor: pointer;
 }
 

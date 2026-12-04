@@ -1,4 +1,4 @@
-import { Bookmark, Ellipsis, Heart, MessageCircle, Send, Volume2, VolumeX, X } from 'lucide-react'
+import { Bookmark, ChevronLeft, ChevronRight, Ellipsis, Heart, MessageCircle, Send, Volume2, VolumeX, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import type { InstagramPost, InstagramStories } from '../api'
 import { formatCount, instagramAgo } from '../format'
@@ -86,6 +86,9 @@ export function StoriesTray({ accounts }: { accounts: InstagramStories[] }) {
 /** How long an image shows. */
 const IMAGE_MS = 5000
 
+/** How far a drag goes before it is a swipe rather than a tap. */
+const SWIPE_PX = 50
+
 interface ViewerProps {
   accounts: InstagramStories[]
   start: number
@@ -94,7 +97,8 @@ interface ViewerProps {
 }
 
 /** Stories over the whole screen, as Instagram plays them: a tap on the
- *  right goes on, on the left back, and holding pauses. */
+ *  right goes on, on the left back, and holding pauses; a swipe sideways
+ *  skips to the next account or back to the previous one, and down closes. */
 function StoryViewer({ accounts, start, onSeen, onClose }: ViewerProps) {
   useScrollLock()
   const [pos, setPos] = useState({ account: start, story: 0 })
@@ -103,7 +107,7 @@ function StoryViewer({ accounts, start, onSeen, onClose }: ViewerProps) {
   const [muted, setMuted] = useState(true)
   const root = useRef<HTMLDivElement>(null)
   const video = useRef<HTMLVideoElement>(null)
-  const pressedAt = useRef(0)
+  const pressed = useRef({ x: 0, y: 0, at: 0 })
 
   const account = accounts[pos.account]
   const story = account.stories[pos.story]
@@ -129,6 +133,18 @@ function StoryViewer({ accounts, start, onSeen, onClose }: ViewerProps) {
     if (s > 0) setPos({ account: a, story: s - 1 })
     else if (a > 0) setPos({ account: a - 1, story: accounts[a - 1].stories.length - 1 })
   }, [accounts, pos, show])
+
+  // To another account's first story; past the last, as Instagram, closes.
+  const skip = useCallback(
+    (by: 1 | -1) => {
+      const a = pos.account + by
+      if (a < 0) return
+      show(0)
+      if (a < accounts.length) setPos({ account: a, story: 0 })
+      else onClose()
+    },
+    [accounts.length, onClose, pos.account, show],
+  )
 
   useEffect(() => onSeen(pos.account), [onSeen, pos.account])
   useEffect(() => pauseVideos(root.current), [])
@@ -166,13 +182,25 @@ function StoryViewer({ accounts, start, onSeen, onClose }: ViewerProps) {
     return () => window.removeEventListener('keydown', onKey)
   }, [next, prev, onClose])
 
-  const onPointerDown = () => {
-    pressedAt.current = performance.now()
+  const onPointerDown = (ev: PointerEvent<HTMLDivElement>) => {
+    // Captured, so that a drag which leaves the story still ends here.
+    ev.currentTarget.setPointerCapture(ev.pointerId)
+    pressed.current = { x: ev.clientX, y: ev.clientY, at: performance.now() }
     setPaused(true)
   }
   const onPointerUp = (ev: PointerEvent<HTMLDivElement>) => {
     setPaused(false)
-    if (performance.now() - pressedAt.current > 250) return // Held: it only paused.
+    const dx = ev.clientX - pressed.current.x
+    const dy = ev.clientY - pressed.current.y
+    if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(dy)) {
+      skip(dx < 0 ? 1 : -1)
+      return
+    }
+    if (dy > SWIPE_PX && dy > Math.abs(dx)) {
+      onClose()
+      return
+    }
+    if (performance.now() - pressed.current.at > 250) return // Held: it only paused.
     const box = ev.currentTarget.getBoundingClientRect()
     if (ev.clientX - box.left < box.width / 3) prev()
     else next()
@@ -180,52 +208,62 @@ function StoryViewer({ accounts, start, onSeen, onClose }: ViewerProps) {
 
   return (
     <div className="ig-viewer" role="dialog" aria-modal="true" aria-label={`Stories of ${account.author.handle}`} ref={root}>
-      <div className="ig-story">
-        <div className="ig-story-media" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => setPaused(false)}>
-          {story.media.type === 'video' ? (
-            <video
-              key={story.media.url}
-              ref={video}
-              src={story.media.url}
-              poster={story.media.poster}
-              autoPlay
-              muted={muted}
-              playsInline
-              onTimeUpdate={(ev) => {
-                const v = ev.currentTarget
-                if (v.duration) show(v.currentTime / v.duration)
-              }}
-              onEnded={next}
-            />
-          ) : (
-            <img key={story.media.url} src={story.media.url} alt={story.media.alt ?? ''} draggable={false} />
-          )}
-        </div>
-        <div className="ig-story-top">
-          <div className="ig-bars">
-            {account.stories.map((_, i) => (
-              <span key={i} className="ig-bar">
-                <span style={{ width: `${i < pos.story ? 100 : i === pos.story ? progress * 100 : 0}%` }} />
-              </span>
-            ))}
+      <div className="ig-stage">
+        <div className="ig-story">
+          <div className="ig-story-media" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => setPaused(false)}>
+            {story.media.type === 'video' ? (
+              <video
+                key={story.media.url}
+                ref={video}
+                src={story.media.url}
+                poster={story.media.poster}
+                autoPlay
+                muted={muted}
+                playsInline
+                onTimeUpdate={(ev) => {
+                  const v = ev.currentTarget
+                  if (v.duration) show(v.currentTime / v.duration)
+                }}
+                onEnded={next}
+              />
+            ) : (
+              <img key={story.media.url} src={story.media.url} alt={story.media.alt ?? ''} draggable={false} />
+            )}
           </div>
-          <div className="ig-story-head">
-            <Avatar className="ig-story-avatar" src={account.author.avatar} name={account.author.handle} />
-            <span className="ig-story-handle">{account.author.handle}</span>
-            {account.author.verified && <Verified size={14} />}
-            {story.createdAt && <span className="ig-story-time">{instagramAgo(story.createdAt)}</span>}
-            <span className="ig-story-buttons">
-              {story.media.type === 'video' && (
-                <button type="button" aria-label={muted ? 'Unmute' : 'Mute'} onClick={() => setMuted((m) => !m)}>
-                  {muted ? <VolumeX size={22} /> : <Volume2 size={22} />}
+          <div className="ig-story-top">
+            <div className="ig-bars">
+              {account.stories.map((_, i) => (
+                <span key={i} className="ig-bar">
+                  <span style={{ width: `${i < pos.story ? 100 : i === pos.story ? progress * 100 : 0}%` }} />
+                </span>
+              ))}
+            </div>
+            <div className="ig-story-head">
+              <Avatar className="ig-story-avatar" src={account.author.avatar} name={account.author.handle} />
+              <span className="ig-story-handle">{account.author.handle}</span>
+              {account.author.verified && <Verified size={14} />}
+              {story.createdAt && <span className="ig-story-time">{instagramAgo(story.createdAt)}</span>}
+              <span className="ig-story-buttons">
+                {story.media.type === 'video' && (
+                  <button type="button" aria-label={muted ? 'Unmute' : 'Mute'} onClick={() => setMuted((m) => !m)}>
+                    {muted ? <VolumeX size={22} /> : <Volume2 size={22} />}
+                  </button>
+                )}
+                <button type="button" aria-label="Close" onClick={onClose}>
+                  <X size={26} />
                 </button>
-              )}
-              <button type="button" aria-label="Close" onClick={onClose}>
-                <X size={26} />
-              </button>
-            </span>
+              </span>
+            </div>
           </div>
         </div>
+        {pos.account > 0 && (
+          <button type="button" className="ig-skip prev" aria-label="Previous account" onClick={() => skip(-1)}>
+            <ChevronLeft size={20} />
+          </button>
+        )}
+        <button type="button" className="ig-skip next" aria-label="Next account" onClick={() => skip(1)}>
+          <ChevronRight size={20} />
+        </button>
       </div>
     </div>
   )
