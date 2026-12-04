@@ -27,9 +27,11 @@ export function ArticleCard({ article: a, lead }: { article: Article; lead: bool
         </div>
       )}
       <div className="news-body">
-        {a.kicker && <p className="news-kicker">{a.kicker}</p>}
-        <h3 className="news-title">{title}</h3>
-        {a.summary && <p className="news-summary">{a.summary}</p>}
+        <div className="news-head">
+          {a.kicker && <p className="news-kicker">{a.kicker}</p>}
+          <h3 className="news-title">{title}</h3>
+          {a.summary && <p className="news-summary">{a.summary}</p>}
+        </div>
         {(meta.length > 0 || a.url) && (
           <div className="news-meta">
             <span>{meta.join(' · ')}</span>

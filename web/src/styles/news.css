@@ -65,6 +65,8 @@
 }
 
 .news {
+  --thumb-height: 78px;
+  position: relative;
   display: flex;
   flex-direction: row-reverse;
   align-items: flex-start;
@@ -89,7 +91,7 @@
 .news-image img,
 .news-image video {
   width: 104px;
-  height: 78px;
+  height: var(--thumb-height);
   object-fit: cover;
   border-radius: 4px;
 }
@@ -167,6 +169,18 @@
 
 .news-share:hover {
   color: var(--text);
+}
+
+/* Beside an image, the share button goes out to the card's edge, under the
+   image, where it is in the other articles; the text above its line is at
+   least as tall as the image, so that the button never covers it. */
+.news:not(.lead) > .news-image + .news-body .news-head {
+  min-height: var(--thumb-height);
+}
+
+.news:not(.lead) > .news-image + .news-body .news-share {
+  position: absolute;
+  right: 0;
 }
 
 .news-more {
