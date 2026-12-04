@@ -127,7 +127,8 @@
   width: 100%;
 }
 
-.rd-media.gallery .carousel-slide img {
+.rd-media.gallery .carousel-slide img,
+.rd-media.gallery .carousel-slide video {
   object-fit: contain;
 }
 

@@ -91,6 +91,12 @@
   width: 100%;
 }
 
+/* The frame is at most 4:5, as Instagram's photos, but reels are 9:16:
+   cropped, they would lose 30% of their height. Shown whole, with bars. */
+.ig-media .carousel-slide video {
+  object-fit: contain;
+}
+
 .ig-media .carousel-dots {
   margin-bottom: -22px;
   padding-top: 14px;
