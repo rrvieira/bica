@@ -1,7 +1,7 @@
 import { ArrowBigDown, ArrowBigUp, ExternalLink, MessageCircle, Share } from 'lucide-react'
 import { useState } from 'react'
 import type { Comment, Link, RedditPost } from '../api'
-import { domainOf, formatCompact, redditAgo } from '../format'
+import { bareURL, domainOf, formatCompact, redditAgo } from '../format'
 import { Markdown } from '../text'
 import { aspectOf } from '../util'
 import { Avatar, Carousel, Lightbox, MediaView } from './media'
@@ -99,7 +99,7 @@ function RedditLink({ link }: { link: Link }) {
   return (
     <a className="rd-link" href={link.url} target="_blank" rel="noreferrer">
       <div className="rd-link-text">
-        <span className="rd-link-title">{link.title || link.url}</span>
+        {link.title ? <span className="rd-link-title">{link.title}</span> : <span className="rd-link-title address">{bareURL(link.url)}</span>}
         <span className="rd-link-domain">
           {domainOf(link.url)} <ExternalLink size={12} aria-hidden />
         </span>

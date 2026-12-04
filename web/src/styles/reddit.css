@@ -155,9 +155,19 @@
 }
 
 .rd-link-title {
+  overflow-wrap: anywhere;
   font-size: 14px;
   font-weight: 600;
   color: var(--rd-title);
+}
+
+/* Reddit's listing has no title for most links, so the address stands in:
+   news sites' run to 200 characters, so two lines of it. */
+.rd-link-title.address {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .rd-link-domain {

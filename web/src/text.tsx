@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { bareURL } from './format'
 
 /** Where @handles and #hashtags of a text lead. */
 export type Network = 'x' | 'instagram' | 'none'
@@ -30,7 +31,7 @@ function link(href: string, children: ReactNode, key: number | string) {
 /** Shows an address shortly, as X does: without its scheme, cut after 26
  *  characters. */
 function shortURL(url: string): string {
-  const s = url.replace(/^https?:\/\/(www\.)?/, '')
+  const s = bareURL(url)
   return s.length > 26 ? `${s.slice(0, 26)}…` : s
 }
 

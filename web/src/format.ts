@@ -107,3 +107,8 @@ export function domainOf(url: string): string {
     return url
   }
 }
+
+/** An address without its scheme and "www.". */
+export function bareURL(url: string): string {
+  return url.replace(/^https?:\/\/(www\.)?/, '')
+}
