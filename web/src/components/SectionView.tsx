@@ -66,19 +66,31 @@ function GroupView({ group, first }: { group: Group; first: boolean }) {
   }
 }
 
-/** A section of the digest: its title, when it arrived, and its items. */
-export function SectionView({ section }: { section: Section }) {
+interface SectionProps {
+  section: Section
+  /** Under its tab, which names it; otherwise, under its title. */
+  tabbed: boolean
+  hidden?: boolean
+}
+
+/** A section of the digest: when it arrived, and its items. */
+export function SectionView({ section, tabbed, hidden }: SectionProps) {
   const groups = groupItems(section.items)
   // The first articles lead with their image, unless covers came first.
   const firstArticles = groups.findIndex((g) => g.type === 'article')
+  const labels = tabbed ? { role: 'tabpanel', 'aria-labelledby': `tab-${section.key}` } : { 'aria-labelledby': `title-${section.key}` }
   return (
-    <section className="section" id={`section-${section.key}`} aria-labelledby={`title-${section.key}`}>
-      <header className="section-head">
-        <h2 id={`title-${section.key}`}>{section.title}</h2>
-        <span className="section-time" title="When it arrived">
-          {formatTime(section.updatedAt)}
-        </span>
-      </header>
+    <section className="section" id={`section-${section.key}`} hidden={hidden} {...labels}>
+      {tabbed ? (
+        <p className="section-arrived">Arrived at {formatTime(section.updatedAt)}</p>
+      ) : (
+        <header className="section-head">
+          <h2 id={`title-${section.key}`}>{section.title}</h2>
+          <span className="section-time" title="When it arrived">
+            {formatTime(section.updatedAt)}
+          </span>
+        </header>
+      )}
       {section.summary && <p className="section-summary">{section.summary}</p>}
       {groups.length === 0 && <p className="section-empty">Nothing today.</p>}
       {groups.map((g, i) => (

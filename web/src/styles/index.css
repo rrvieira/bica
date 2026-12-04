@@ -297,7 +297,7 @@ main {
   display: none;
 }
 
-.section-nav a {
+.section-nav button {
   flex-shrink: 0;
   padding: 5px 12px;
   font-size: 13.5px;
@@ -306,18 +306,26 @@ main {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 999px;
+  cursor: pointer;
 }
 
-.section-nav a[aria-current] {
+.section-nav button:hover {
+  color: var(--text);
+}
+
+.section-nav button[aria-selected='true'] {
   color: var(--accent-text);
   background: var(--accent);
   border-color: var(--accent);
 }
 
 .section {
-  /* Clears the top bar and the section titles when scrolled to. */
-  scroll-margin-top: calc(var(--topbar) + 56px + env(safe-area-inset-top));
   margin-top: 28px;
+}
+
+/* Under the tabs, closer: one shows at a time. */
+.section-nav ~ .section {
+  margin-top: 14px;
 }
 
 .section-head {
@@ -341,6 +349,21 @@ main {
   font-size: 12.5px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+}
+
+.section-arrived {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.section-next {
+  display: flex;
+  width: fit-content;
+  height: 40px;
+  margin: 28px auto 8px;
+  padding: 0 18px;
 }
 
 .section-summary {

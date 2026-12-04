@@ -1,7 +1,8 @@
-import { ChevronLeft, ChevronRight, Coffee, Inbox, RotateCw } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { ArrowRight, ChevronLeft, ChevronRight, Coffee, Inbox, RotateCw } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { fetchDays, fetchDigest, type Days, type Digest } from '../api'
 import { formatLongDate, formatWeekday, plural } from '../format'
+import { pauseVideos } from '../videos'
 import { SectionView } from './SectionView'
 import { State } from './State'
 
@@ -107,62 +108,91 @@ export function DigestPage({ date, reloads, onOpenDay }: Props) {
           )}
         </State>
       ) : (
-        <>
-          <SectionNav digest={digest} />
-          {digest.sections.map((s) => (
-            <SectionView key={`${digest.date}/${s.key}`} section={s} />
-          ))}
-        </>
+        <SectionTabs key={digest.date} digest={digest} />
       )}
     </div>
   )
 }
 
-/** The sections' titles, which scroll to them, the one read marked. */
-function SectionNav({ digest }: { digest: Digest }) {
-  const [current, setCurrent] = useState(digest.sections[0]?.key)
-  const nav = useRef<HTMLElement>(null)
+/** The tab the address names (`#reddit`), or the first: a day opened
+ *  without one, the arrows to the day before or after included. */
+function tabOf(digest: Digest): string {
+  const key = window.location.hash.slice(1)
+  return digest.sections.some((s) => s.key === key) ? key : digest.sections[0].key
+}
 
-  // The current section is the last one whose top went under the titles:
-  // a few sections, measured on each scroll.
-  useEffect(() => {
-    const update = () => {
-      const line = (nav.current?.getBoundingClientRect().bottom ?? 0) + 24
-      let at = digest.sections[0]?.key
-      for (const s of digest.sections) {
-        const el = document.getElementById(`section-${s.key}`)
-        if (el && el.getBoundingClientRect().top <= line) at = s.key
-      }
-      setCurrent(at)
+/** Where a section starts: the scroll at which the tabs stick under the top
+ *  bar, its top just under them. */
+function topOf(key: string, nav: HTMLElement | null): number {
+  const el = document.getElementById(`section-${key}`)
+  if (!nav || !el) return window.scrollY
+  const stuck = parseFloat(getComputedStyle(nav).top) + nav.offsetHeight
+  return el.getBoundingClientRect().top + window.scrollY - parseFloat(getComputedStyle(el).marginTop) - stuck
+}
+
+/** The day's sections as tabs, one shown at a time. A tab is put in the page
+ *  only once opened, so that the others' images and videos don't load; it
+ *  then stays, hidden, so that coming back finds it as it was left. */
+function SectionTabs({ digest }: { digest: Digest }) {
+  const [current, setCurrent] = useState(() => tabOf(digest))
+  const [opened, setOpened] = useState(() => new Set([current]))
+  // Where each tab left the window, to come back to it.
+  const scrolls = useRef(new Map<string, number>())
+  const nav = useRef<HTMLDivElement>(null)
+
+  // A reload may have taken the section shown away.
+  const shown = digest.sections.some((s) => s.key === current) ? current : digest.sections[0].key
+  const at = digest.sections.findIndex((s) => s.key === shown)
+  const next = digest.sections[at + 1]
+  const tabbed = digest.sections.length > 1
+
+  const open = (key: string, atTop = false) => {
+    if (key === shown) {
+      window.scrollTo({ top: Math.min(window.scrollY, topOf(shown, nav.current)), behavior: 'smooth' })
+      return
     }
-    update()
-    window.addEventListener('scroll', update, { passive: true })
-    return () => window.removeEventListener('scroll', update)
-  }, [digest])
+    scrolls.current.set(shown, window.scrollY)
+    if (atTop) scrolls.current.delete(key)
+    pauseVideos()
+    // Replaced, not pushed: Back leaves the day rather than walking its tabs.
+    history.replaceState(null, '', `#${key}`)
+    setOpened((o) => (o.has(key) ? o : new Set(o).add(key)))
+    setCurrent(key)
+  }
 
-  // Keeps the current title in view, without scrolling the page.
+  // Before it is painted: back where the tab was left, or at its top when
+  // the page is scrolled past it.
+  useLayoutEffect(() => {
+    const y = scrolls.current.get(shown)
+    window.scrollTo(0, y ?? Math.min(window.scrollY, topOf(shown, nav.current)))
+  }, [shown])
+
+  // Keeps the tab shown in view, without scrolling the page.
   useEffect(() => {
-    const el = nav.current?.querySelector<HTMLElement>('[aria-current="true"]')
+    const el = nav.current?.querySelector<HTMLElement>('[aria-selected="true"]')
     if (nav.current && el) nav.current.scrollTo({ left: el.offsetLeft - (nav.current.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' })
-  }, [current])
+  }, [shown])
 
-  if (digest.sections.length < 2) return null
   return (
-    <nav className="section-nav" ref={nav} aria-label="Sections">
-      {digest.sections.map((s) => (
-        <a
-          key={s.key}
-          href={`#section-${s.key}`}
-          aria-current={s.key === current ? 'true' : undefined}
-          onClick={(ev) => {
-            ev.preventDefault()
-            document.getElementById(`section-${s.key}`)?.scrollIntoView({ behavior: 'smooth' })
-            setCurrent(s.key)
-          }}
-        >
-          {s.title}
-        </a>
-      ))}
-    </nav>
+    <>
+      {tabbed && (
+        <div className="section-nav" role="tablist" aria-label="Sections" ref={nav}>
+          {digest.sections.map((s) => (
+            <button key={s.key} type="button" role="tab" id={`tab-${s.key}`} aria-selected={s.key === shown} onClick={() => open(s.key)}>
+              {s.title}
+            </button>
+          ))}
+        </div>
+      )}
+      {digest.sections.map(
+        (s) => (s.key === shown || opened.has(s.key)) && <SectionView key={s.key} section={s} tabbed={tabbed} hidden={s.key !== shown} />,
+      )}
+      {next && (
+        <button type="button" className="btn section-next" onClick={() => open(next.key, true)}>
+          Next: {next.title}
+          <ArrowRight size={16} aria-hidden />
+        </button>
+      )}
+    </>
   )
 }
