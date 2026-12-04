@@ -260,11 +260,17 @@ a.x-time:hover {
 .x-actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  max-width: 425px;
+  gap: 12px;
   margin-top: 12px;
   font-size: 13px;
   color: var(--x-muted);
+}
+
+.x-counts {
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+  max-width: 340px;
 }
 
 .x-action {
@@ -276,7 +282,7 @@ a.x-time:hover {
 
 /* A target larger than the icon, without moving it. */
 .x-share {
-  margin: -8px;
+  margin: -8px -8px -8px auto;
   padding: 8px;
 }
 

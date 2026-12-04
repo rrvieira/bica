@@ -39,10 +39,12 @@ export function TweetCard({ tweet: t }: { tweet: Tweet }) {
           {t.link && <XCard link={t.link} />}
           {t.quoted && <QuotedTweet tweet={t.quoted} />}
           <div className="x-actions">
-            <XAction icon={<MessageCircle size={18} />} count={t.replies} label="Replies" />
-            <XAction icon={<Repeat2 size={18} />} count={t.reposts} label="Reposts" className="repost" />
-            <XAction icon={<Heart size={18} />} count={t.likes} label="Likes" className="like" />
-            <XAction icon={<ChartNoAxesColumn size={18} />} count={t.views} label="Views" />
+            <div className="x-counts">
+              <XAction icon={<MessageCircle size={18} />} count={t.replies} label="Replies" />
+              <XAction icon={<Repeat2 size={18} />} count={t.reposts} label="Reposts" className="repost" />
+              <XAction icon={<Heart size={18} />} count={t.likes} label="Likes" className="like" />
+              <XAction icon={<ChartNoAxesColumn size={18} />} count={t.views} label="Views" />
+            </div>
             {t.url && <ShareButton className="x-share" url={t.url} icon={<Share size={18} aria-hidden />} size={18} />}
           </div>
         </div>

@@ -73,7 +73,7 @@ export function RedditPostCard({ post: p }: { post: RedditPost }) {
             <span>{formatCompact(commentCount)}</span>
           </a>
         )}
-        {p.url && <ShareButton className="rd-pill" url={p.url} icon={<Share size={16} aria-hidden />} size={16} text />}
+        {p.url && <ShareButton className="rd-pill rd-share" url={p.url} icon={<Share size={16} aria-hidden />} size={16} text />}
       </footer>
 
       {unfolded && (

@@ -219,6 +219,11 @@ button.rd-pill:hover {
   background: var(--rd-pill-on);
 }
 
+/* At the card's edge, as the other feeds' share buttons. */
+.rd-share {
+  margin-left: auto;
+}
+
 .rd-comments {
   margin-top: 14px;
   padding-top: 12px;

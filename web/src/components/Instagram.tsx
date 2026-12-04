@@ -32,9 +32,6 @@ export function InstagramPostCard({ post: p }: { post: InstagramPost }) {
         </div>
       </header>
       <Carousel className="ig-media" media={p.media} aspect={aspect} dots />
-      <div className="ig-actions">
-        {p.url && <ShareButton className="ig-share" url={p.url} icon={<Send size={22} aria-hidden />} size={22} />}
-      </div>
       {!!p.likes && <div className="ig-likes">{formatCount(p.likes)} likes</div>}
       {p.caption && (
         <div className={`ig-caption${more ? ' open' : ''}`}>
@@ -49,14 +46,19 @@ export function InstagramPostCard({ post: p }: { post: InstagramPost }) {
           more
         </button>
       )}
-      {!!p.commentCount &&
-        (p.url ? (
-          <a className="ig-comments" href={p.url} target="_blank" rel="noreferrer">
-            View all {formatCount(p.commentCount)} comments
-          </a>
-        ) : (
-          <span className="ig-comments">{formatCount(p.commentCount)} comments</span>
-        ))}
+      {(!!p.commentCount || p.url) && (
+        <div className="ig-foot">
+          {!!p.commentCount &&
+            (p.url ? (
+              <a className="ig-comments" href={p.url} target="_blank" rel="noreferrer">
+                View all {formatCount(p.commentCount)} comments
+              </a>
+            ) : (
+              <span className="ig-comments">{formatCount(p.commentCount)} comments</span>
+            ))}
+          {p.url && <ShareButton className="ig-share" url={p.url} icon={<Send size={22} aria-hidden />} size={22} />}
+        </div>
+      )}
     </article>
   )
 }

@@ -83,6 +83,10 @@
   color: var(--ig-text);
 }
 
+.ig-media {
+  margin-bottom: 10px;
+}
+
 .ig-media .carousel-frame {
   width: 100%;
 }
@@ -94,21 +98,7 @@
 }
 
 .ig-media .carousel-dots {
-  margin-bottom: -22px;
-  padding-top: 14px;
   color: var(--ig-muted);
-}
-
-.ig-actions {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 10px 12px 6px;
-}
-
-.ig-share {
-  margin: -6px;
-  padding: 6px;
 }
 
 .ig-likes {
@@ -131,8 +121,7 @@
   display: block;
 }
 
-.ig-caption-more,
-.ig-comments {
+.ig-caption-more {
   display: block;
   padding: 2px 12px 0;
   font-size: 14px;
@@ -142,8 +131,24 @@
   cursor: pointer;
 }
 
+/* The comments, and the share button at the card's edge, as in the other
+   feeds. */
+.ig-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 22px;
+  padding: 6px 12px 0;
+}
+
 .ig-comments {
-  padding-top: 6px;
+  font-size: 14px;
+  color: var(--ig-muted);
+}
+
+.ig-share {
+  margin: -6px -6px -6px auto;
+  padding: 6px;
 }
 
 /* The row of stories */
