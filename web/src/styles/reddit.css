@@ -7,6 +7,7 @@
   --rd-muted: #5c6c74;
   --rd-pill: #e5ebee;
   --rd-pill-hover: #d2dadd;
+  --rd-pill-on: #d2dadd;
   --rd-line: #dbe4e9;
   --rd-orange: #d93900;
   --rd-flair: #eaedef;
@@ -28,6 +29,7 @@
     --rd-muted: #8ba2ad;
     --rd-pill: #2a3236;
     --rd-pill-hover: #333d42;
+    --rd-pill-on: #46535a;
     --rd-line: #333d42;
     --rd-orange: #ff4500;
     --rd-flair: #2a3236;
@@ -205,8 +207,18 @@
   border-radius: 999px;
 }
 
-a.rd-pill:hover {
+button.rd-pill {
+  border: 0;
+  cursor: pointer;
+}
+
+a.rd-pill:hover,
+button.rd-pill:hover {
   background: var(--rd-pill-hover);
+}
+
+.rd-pill.open {
+  background: var(--rd-pill-on);
 }
 
 .rd-vote {

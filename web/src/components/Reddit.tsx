@@ -6,9 +6,12 @@ import { Markdown } from '../text'
 import { aspectOf } from '../util'
 import { Avatar, Carousel, Lightbox, MediaView } from './media'
 
-/** A Reddit post, as Reddit shows it, with the comments chosen. */
+/** A Reddit post, as Reddit shows it, with the comments chosen, folded until
+ *  its comments' pill is tapped: a day has dozens of posts, each with up to a
+ *  dozen comments, which would make the page several screens per post. */
 export function RedditPostCard({ post: p }: { post: RedditPost }) {
   const [open, setOpen] = useState<number | null>(null)
+  const [unfolded, setUnfolded] = useState(false)
   const media = p.media ?? []
   const comments = p.comments ?? []
   const shown = countComments(comments)
@@ -62,17 +65,24 @@ export function RedditPostCard({ post: p }: { post: RedditPost }) {
           <span>{score === 0 ? 'Vote' : formatCompact(score)}</span>
           <ArrowBigDown size={20} aria-label="Downvote" />
         </span>
-        <a className="rd-pill" href={p.url} target="_blank" rel="noreferrer">
-          <MessageCircle size={18} aria-hidden />
-          <span>{formatCompact(commentCount)}</span>
-        </a>
+        {comments.length > 0 ? (
+          <button type="button" className={`rd-pill${unfolded ? ' open' : ''}`} aria-expanded={unfolded} onClick={() => setUnfolded((u) => !u)}>
+            <MessageCircle size={18} aria-hidden />
+            <span>{formatCompact(commentCount)}</span>
+          </button>
+        ) : (
+          <a className="rd-pill" href={p.url} target="_blank" rel="noreferrer">
+            <MessageCircle size={18} aria-hidden />
+            <span>{formatCompact(commentCount)}</span>
+          </a>
+        )}
         <span className="rd-pill">
           <Share size={16} aria-hidden />
           <span>Share</span>
         </span>
       </footer>
 
-      {comments.length > 0 && (
+      {unfolded && (
         <div className="rd-comments">
           {comments.map((c, i) => (
             <RedditComment key={i} comment={c} op={p.author} />
