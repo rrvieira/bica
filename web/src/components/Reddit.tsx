@@ -1,4 +1,4 @@
-import { ArrowBigDown, ArrowBigUp, ExternalLink, MessageCircle, Share } from 'lucide-react'
+import { ExternalLink, MessageCircle, Share } from 'lucide-react'
 import { useState } from 'react'
 import type { Comment, Link, RedditPost } from '../api'
 import { bareURL, domainOf, formatCompact, redditAgo } from '../format'
@@ -60,11 +60,7 @@ export function RedditPostCard({ post: p }: { post: RedditPost }) {
       {p.link && <RedditLink link={p.link} />}
 
       <footer className="rd-actions">
-        <span className="rd-pill rd-vote">
-          <ArrowBigUp size={20} aria-label="Upvote" />
-          <span>{score === 0 ? 'Vote' : formatCompact(score)}</span>
-          <ArrowBigDown size={20} aria-label="Downvote" />
-        </span>
+        {score !== 0 && <span className="rd-pill">{points(score)}</span>}
         {comments.length > 0 ? (
           <button type="button" className={`rd-pill${unfolded ? ' open' : ''}`} aria-expanded={unfolded} onClick={() => setUnfolded((u) => !u)}>
             <MessageCircle size={18} aria-hidden />
@@ -99,6 +95,9 @@ export function RedditPostCard({ post: p }: { post: RedditPost }) {
     </article>
   )
 }
+
+/** A score, which without Reddit's arrows around it needs saying what it is. */
+const points = (score: number) => `${formatCompact(score)} ${score === 1 ? 'point' : 'points'}`
 
 function countComments(list: Comment[]): number {
   return list.reduce((n, c) => n + 1 + countComments(c.replies ?? []), 0)
@@ -137,14 +136,7 @@ function RedditComment({ comment: c, op }: { comment: Comment; op?: string }) {
         <div className="rd-comment-body">
           <button type="button" className="rd-thread" aria-label="Fold the thread" onClick={() => setFolded(true)} />
           <Markdown className="rd-c-text" text={c.text} />
-          <div className="rd-c-actions">
-            <ArrowBigUp size={18} aria-label="Upvote" />
-            <span>{!c.score ? 'Vote' : formatCompact(c.score)}</span>
-            <ArrowBigDown size={18} aria-label="Downvote" />
-            <span className="rd-c-reply">
-              <MessageCircle size={16} aria-hidden /> Reply
-            </span>
-          </div>
+          {!!c.score && <div className="rd-c-score">{points(c.score)}</div>}
           {replies.map((r, i) => (
             <RedditComment key={i} comment={r} op={op} />
           ))}

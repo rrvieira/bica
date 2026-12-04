@@ -83,10 +83,6 @@
   color: var(--ig-text);
 }
 
-.ig-more {
-  color: var(--ig-text);
-}
-
 .ig-media .carousel-frame {
   width: 100%;
 }
@@ -108,10 +104,6 @@
   align-items: center;
   gap: 16px;
   padding: 10px 12px 6px;
-}
-
-.ig-save {
-  margin-left: auto;
 }
 
 .ig-likes {

@@ -9,7 +9,6 @@
   --rd-pill-hover: #d2dadd;
   --rd-pill-on: #d2dadd;
   --rd-line: #dbe4e9;
-  --rd-orange: #d93900;
   --rd-flair: #eaedef;
   --link: #0a449b;
 
@@ -31,7 +30,6 @@
     --rd-pill-hover: #333d42;
     --rd-pill-on: #46535a;
     --rd-line: #333d42;
-    --rd-orange: #ff4500;
     --rd-flair: #2a3236;
     --link: #648efc;
   }
@@ -221,14 +219,6 @@ button.rd-pill:hover {
   background: var(--rd-pill-on);
 }
 
-.rd-vote {
-  padding: 0 6px;
-}
-
-.rd-vote svg:first-child {
-  color: var(--rd-orange);
-}
-
 .rd-comments {
   margin-top: 14px;
   padding-top: 12px;
@@ -318,21 +308,11 @@ button.rd-pill:hover {
   overflow-wrap: anywhere;
 }
 
-.rd-c-actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin: 4px 0 2px -4px;
+.rd-c-score {
+  margin: 4px 0 2px;
   font-size: 12px;
   font-weight: 600;
   color: var(--rd-muted);
-}
-
-.rd-c-reply {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: 10px;
 }
 
 .rd-all {

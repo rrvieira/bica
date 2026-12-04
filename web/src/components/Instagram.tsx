@@ -1,4 +1,4 @@
-import { Bookmark, ChevronLeft, ChevronRight, Ellipsis, Heart, MessageCircle, Send, Volume2, VolumeX, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Send, Volume2, VolumeX, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import type { InstagramPost, InstagramStories } from '../api'
 import { formatCount, instagramAgo } from '../format'
@@ -27,14 +27,10 @@ export function InstagramPostCard({ post: p }: { post: InstagramPost }) {
           </div>
           {p.location && <div className="ig-location">{p.location}</div>}
         </div>
-        <Ellipsis className="ig-more" size={20} aria-hidden />
       </header>
       <Carousel className="ig-media" media={p.media} aspect={aspect} dots />
       <div className="ig-actions">
-        <Heart size={24} aria-label="Like" />
-        <MessageCircle size={24} aria-label="Comment" />
         <Send size={22} aria-label="Share" />
-        <Bookmark className="ig-save" size={24} aria-label="Save" />
       </div>
       {!!p.likes && <div className="ig-likes">{formatCount(p.likes)} likes</div>}
       {p.caption && (

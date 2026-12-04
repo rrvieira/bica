@@ -1,4 +1,4 @@
-import { Bookmark, ChartNoAxesColumn, Heart, MessageCircle, Repeat2, Share } from 'lucide-react'
+import { ChartNoAxesColumn, Heart, MessageCircle, Repeat2, Share } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import type { Link, Media, QuotedTweet as Quoted, Tweet } from '../api'
 import { domainOf, formatCompact, xAgo } from '../format'
@@ -43,7 +43,6 @@ export function TweetCard({ tweet: t }: { tweet: Tweet }) {
             <XAction icon={<Heart size={18} />} count={t.likes} label="Likes" className="like" />
             <XAction icon={<ChartNoAxesColumn size={18} />} count={t.views} label="Views" />
             <span className="x-action-end">
-              <Bookmark size={18} aria-hidden />
               <Share size={18} aria-hidden />
             </span>
           </div>
