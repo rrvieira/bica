@@ -2,6 +2,7 @@ import { BadgeCheck, ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from 'lucid
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
 import type { Media } from '../api'
 import { aspectOf, hashOf, useScrollLock } from '../util'
+import { pauseVideos } from '../videos'
 
 interface MediaViewProps {
   media: Media
@@ -157,6 +158,7 @@ interface ZoomAnchor {
  *  and a tap, which show it at its own size, around the point tapped. */
 export function Lightbox({ items, start, onClose }: LightboxProps) {
   useScrollLock()
+  const root = useRef<HTMLDivElement>(null)
   const track = useRef<HTMLDivElement>(null)
   const slides = useRef<(HTMLDivElement | null)[]>([])
   const imgs = useRef<(HTMLImageElement | null)[]>([])
@@ -217,6 +219,7 @@ export function Lightbox({ items, start, onClose }: LightboxProps) {
   )
 
   useEffect(() => go(start, false), [go, start])
+  useEffect(() => pauseVideos(root.current), [])
 
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
@@ -233,7 +236,7 @@ export function Lightbox({ items, start, onClose }: LightboxProps) {
     if (ev.target === ev.currentTarget) onClose()
   }
   return (
-    <div className="lightbox" role="dialog" aria-modal="true">
+    <div className="lightbox" role="dialog" aria-modal="true" ref={root}>
       <div
         className={`lightbox-track${zoomed ? ' zoomed' : ''}`}
         ref={track}

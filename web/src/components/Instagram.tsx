@@ -4,6 +4,7 @@ import type { InstagramPost, InstagramStories } from '../api'
 import { formatCount, instagramAgo } from '../format'
 import { PlainText } from '../text'
 import { aspectOf, useScrollLock } from '../util'
+import { pauseVideos } from '../videos'
 import { Avatar, Carousel, Verified } from './media'
 
 /** An Instagram post, as Instagram shows it. */
@@ -100,6 +101,7 @@ function StoryViewer({ accounts, start, onSeen, onClose }: ViewerProps) {
   const [progress, setProgress] = useState(0)
   const [paused, setPaused] = useState(false)
   const [muted, setMuted] = useState(true)
+  const root = useRef<HTMLDivElement>(null)
   const video = useRef<HTMLVideoElement>(null)
   const pressedAt = useRef(0)
 
@@ -129,6 +131,7 @@ function StoryViewer({ accounts, start, onSeen, onClose }: ViewerProps) {
   }, [accounts, pos, show])
 
   useEffect(() => onSeen(pos.account), [onSeen, pos.account])
+  useEffect(() => pauseVideos(root.current), [])
 
   // Images show for IMAGE_MS; videos as long as they last.
   useEffect(() => {
@@ -176,7 +179,7 @@ function StoryViewer({ accounts, start, onSeen, onClose }: ViewerProps) {
   }
 
   return (
-    <div className="ig-viewer" role="dialog" aria-modal="true" aria-label={`Stories of ${account.author.handle}`}>
+    <div className="ig-viewer" role="dialog" aria-modal="true" aria-label={`Stories of ${account.author.handle}`} ref={root}>
       <div className="ig-story">
         <div className="ig-story-media" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => setPaused(false)}>
           {story.media.type === 'video' ? (
