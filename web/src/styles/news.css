@@ -78,14 +78,19 @@
 
 .news-image {
   float: right;
-  width: 104px;
+  width: 120px;
   margin: 0 0 8px 14px;
 }
 
+/* The photo whole, as tall as its shape at a fixed width: the papers' are
+   16:9 or 3:2, which a 4:3 frame cut at the sides. The limits (2:1 to 4:3)
+   only keep an odd one in bounds, cut. */
 .news-image img,
 .news-image video {
-  width: 104px;
-  height: 78px;
+  width: 120px;
+  height: auto;
+  min-height: 60px;
+  max-height: 90px;
   object-fit: cover;
   border-radius: 4px;
 }
@@ -107,12 +112,15 @@
   margin: 0;
 }
 
+/* The lead's photo whole too, across the page: a portrait one, rare, is cut
+   to the screen's height. */
 .news.lead .news-image,
 .news.lead .news-image img,
 .news.lead .news-image video {
   width: 100%;
   height: auto;
-  aspect-ratio: 16 / 9;
+  min-height: 0;
+  max-height: 80vh;
 }
 
 .news.lead .news-image img {
