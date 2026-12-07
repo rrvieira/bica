@@ -693,6 +693,31 @@ main {
   text-decoration: underline;
 }
 
+/* A long text cut to its first lines (Clamp), fading out, so that what is
+   cut is plain; the mask fades whatever colour the feed's background is. */
+
+.clamp.cut {
+  max-height: calc(var(--clamp-lines) * 1lh);
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5lh), transparent);
+}
+
+.clamp-more {
+  display: block;
+  margin-top: 4px;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--link, var(--accent));
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.clamp-more:hover {
+  text-decoration: underline;
+}
+
 /* The item a search's result opens the day at, marked a moment. */
 
 .found {

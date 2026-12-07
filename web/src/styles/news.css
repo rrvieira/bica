@@ -23,7 +23,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  width: 150px;
+  width: min-content;
   padding: 0;
   text-align: left;
   background: none;
@@ -32,9 +32,15 @@
   scroll-snap-align: start;
 }
 
+/* Each front page whole, all at one height, each as wide as its paper is:
+   they aren't of one shape (O Jogo's is wider than Record's), and a fixed
+   frame cut their edges. The limits only keep an odd image in bounds. */
 .cover img {
-  width: 150px;
-  height: 200px;
+  --cover-height: 200px;
+  width: auto;
+  height: var(--cover-height);
+  min-width: calc(var(--cover-height) * 0.6);
+  max-width: var(--cover-height);
   object-fit: cover;
   object-position: top;
   background: var(--surface-hover);
@@ -48,13 +54,8 @@
 }
 
 @media (min-width: 600px) {
-  .cover,
   .cover img {
-    width: 180px;
-  }
-
-  .cover img {
-    height: 240px;
+    --cover-height: 240px;
   }
 }
 
@@ -64,13 +65,10 @@
   margin-bottom: 18px;
 }
 
+/* The image floats, so that the heading's text goes on under it once past
+   it, as a front page does. */
 .news {
-  --thumb-height: 78px;
-  position: relative;
-  display: flex;
-  flex-direction: row-reverse;
-  align-items: flex-start;
-  gap: 14px;
+  display: flow-root;
   padding: 14px 0;
 }
 
@@ -78,28 +76,35 @@
   border-top: 1px solid var(--border);
 }
 
-.news-body {
-  flex: 1;
-  min-width: 0;
-}
-
 .news-image {
-  flex: 0 0 auto;
+  float: right;
   width: 104px;
+  margin: 0 0 8px 14px;
 }
 
 .news-image img,
 .news-image video {
   width: 104px;
-  height: var(--thumb-height);
+  height: 78px;
   object-fit: cover;
   border-radius: 4px;
 }
 
+/* Only the heading goes beside the image: the source, the share button at
+   the card's edge, and the text start under it. */
+.news-head ~ * {
+  clear: right;
+}
+
 .news.lead {
+  display: flex;
   flex-direction: column;
   gap: 10px;
   padding-top: 4px;
+}
+
+.news.lead .news-image {
+  margin: 0;
 }
 
 .news.lead .news-image,
@@ -171,19 +176,8 @@
   color: var(--text);
 }
 
-/* Beside an image, the share button goes out to the card's edge, under the
-   image, where it is in the other articles; the text above its line is at
-   least as tall as the image, so that the button never covers it. */
-.news:not(.lead) > .news-image + .news-body .news-head {
-  min-height: var(--thumb-height);
-}
-
-.news:not(.lead) > .news-image + .news-body .news-share {
-  position: absolute;
-  right: 0;
-}
-
 .news-more {
+  display: block;
   margin-top: 8px;
   padding: 0;
   font-size: 13.5px;

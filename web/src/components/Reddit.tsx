@@ -4,15 +4,19 @@ import type { Comment, Link, RedditPost } from '../api'
 import { bareURL, domainOf, formatCompact, redditAgo } from '../format'
 import { Markdown } from '../text'
 import { aspectOf } from '../util'
+import { Clamp } from './Clamp'
 import { Avatar, Carousel, Lightbox, MediaView } from './media'
 import { ShareButton } from './Share'
 
 /** A Reddit post, as Reddit shows it, with the comments chosen, folded until
  *  its comments' pill is tapped: a day has dozens of posts, each with up to a
- *  dozen comments, which would make the page several screens per post. */
-export function RedditPostCard({ post: p, id }: { post: RedditPost; id?: string }) {
+ *  dozen comments, which would make the page several screens per post. A
+ *  long text is cut, as Reddit's feed cuts it. A search's result opens the
+ *  post (found) whole, or with its comments unfolded when what was searched
+ *  is only there (inComments). */
+export function RedditPostCard({ post: p, id, found = false, inComments = false }: { post: RedditPost; id?: string; found?: boolean; inComments?: boolean }) {
   const [open, setOpen] = useState<number | null>(null)
-  const [unfolded, setUnfolded] = useState(false)
+  const [unfolded, setUnfolded] = useState(found && inComments)
   const media = p.media ?? []
   const comments = p.comments ?? []
   const shown = countComments(comments)
@@ -43,7 +47,11 @@ export function RedditPostCard({ post: p, id }: { post: RedditPost; id?: string 
         )}
       </h3>
       {p.flair && <span className="rd-flair">{p.flair}</span>}
-      {p.text && <Markdown className="rd-text" text={p.text} />}
+      {p.text && (
+        <Clamp className="rd-text" more="Read more" open={found && !inComments}>
+          <Markdown text={p.text} />
+        </Clamp>
+      )}
 
       {media.length === 1 && (
         <div className="rd-media single">

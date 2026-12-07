@@ -2,6 +2,7 @@ import { LoaderCircle, MessageSquare, Search as SearchIcon, X } from 'lucide-rea
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
 import { search, type Fragment, type SearchResult, type SearchResults as SearchResultsResponse } from '../api'
 import { formatShortDate, plural } from '../format'
+import { itemHash } from '../items'
 
 /** How many results come at a time. */
 const PAGE = 50
@@ -146,7 +147,7 @@ export function SearchResults({ query, today, onOpenDay }: ResultsProps) {
 
   const open = (r: SearchResult, ev: MouseEvent) => {
     keepLeft({ q: found.q, shown: found.results.length, y: window.scrollY })
-    onOpenDay(r.date === today ? undefined : r.date, ev, `#${r.section}/${r.item}`)
+    onOpenDay(r.date === today ? undefined : r.date, ev, itemHash(r.section, r.item, r.inComments))
   }
 
   return (
@@ -158,7 +159,7 @@ export function SearchResults({ query, today, onOpenDay }: ResultsProps) {
         <ul>
           {found.results.map((r) => (
             <li key={`${r.date}/${r.section}/${r.item}`}>
-              <a href={`/${r.date}#${r.section}/${r.item}`} onClick={(ev) => open(r, ev)}>
+              <a href={`/${r.date}${itemHash(r.section, r.item, r.inComments)}`} onClick={(ev) => open(r, ev)}>
                 <span className="result-meta">
                   {[r.date === today ? 'Today' : formatShortDate(r.date, today), r.sectionTitle, r.source].join(' · ')}
                 </span>

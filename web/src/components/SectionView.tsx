@@ -1,6 +1,6 @@
 import type { Article, Cover, InstagramPost, InstagramStories, Item, RedditPost, Section, Tweet } from '../api'
 import { formatTime } from '../format'
-import { itemId } from '../items'
+import { itemId, type Found } from '../items'
 import { InstagramPostCard, StoriesTray } from './Instagram'
 import { ArticleCard, Covers } from './News'
 import { RedditPostCard } from './Reddit'
@@ -28,8 +28,9 @@ function groupItems(items: Item[]): Group[] {
   return groups
 }
 
-function GroupView({ group, first, sectionKey }: { group: Group; first: boolean; sectionKey: string }) {
+function GroupView({ group, first, sectionKey, found }: { group: Group; first: boolean; sectionKey: string; found?: Found }) {
   const id = (i: number) => itemId(sectionKey, group.start + i)
+  const isFound = (i: number) => found?.id === id(i)
   switch (group.type) {
     case 'cover':
       return <Covers covers={group.items} />
@@ -39,7 +40,7 @@ function GroupView({ group, first, sectionKey }: { group: Group; first: boolean;
       return (
         <div className="news-list">
           {group.items.map((a, i) => (
-            <ArticleCard key={i} article={a} lead={first && i === 0} id={id(i)} />
+            <ArticleCard key={i} article={a} lead={first && i === 0} id={id(i)} found={isFound(i)} />
           ))}
         </div>
       )
@@ -47,7 +48,7 @@ function GroupView({ group, first, sectionKey }: { group: Group; first: boolean;
       return (
         <div className="rd-feed">
           {group.items.map((p, i) => (
-            <RedditPostCard key={i} post={p} id={id(i)} />
+            <RedditPostCard key={i} post={p} id={id(i)} found={isFound(i)} inComments={isFound(i) && found?.inComments} />
           ))}
         </div>
       )
@@ -55,7 +56,7 @@ function GroupView({ group, first, sectionKey }: { group: Group; first: boolean;
       return (
         <div className="x-feed">
           {group.items.map((t, i) => (
-            <TweetCard key={i} tweet={t} id={id(i)} />
+            <TweetCard key={i} tweet={t} id={id(i)} found={isFound(i)} />
           ))}
         </div>
       )
@@ -63,7 +64,7 @@ function GroupView({ group, first, sectionKey }: { group: Group; first: boolean;
       return (
         <div className="ig-feed">
           {group.items.map((p, i) => (
-            <InstagramPostCard key={i} post={p} id={id(i)} />
+            <InstagramPostCard key={i} post={p} id={id(i)} found={isFound(i)} />
           ))}
         </div>
       )
@@ -75,10 +76,12 @@ interface SectionProps {
   /** Under its tab, which names it; otherwise, under its title. */
   tabbed: boolean
   hidden?: boolean
+  /** The item a search's result opens, shown whole. */
+  found?: Found
 }
 
 /** A section of the digest: when it arrived, and its items. */
-export function SectionView({ section, tabbed, hidden }: SectionProps) {
+export function SectionView({ section, tabbed, hidden, found }: SectionProps) {
   const groups = groupItems(section.items)
   // The first articles lead with their image, unless covers came first.
   const firstArticles = groups.findIndex((g) => g.type === 'article')
@@ -98,7 +101,7 @@ export function SectionView({ section, tabbed, hidden }: SectionProps) {
       {section.summary && <p className="section-summary">{section.summary}</p>}
       {groups.length === 0 && <p className="section-empty">Nothing today.</p>}
       {groups.map((g, i) => (
-        <GroupView key={i} group={g} first={i === firstArticles} sectionKey={section.key} />
+        <GroupView key={i} group={g} first={i === firstArticles} sectionKey={section.key} found={found} />
       ))}
     </section>
   )

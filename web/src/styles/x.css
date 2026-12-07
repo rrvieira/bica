@@ -128,6 +128,11 @@ a.x-time:hover {
   line-height: 20px;
 }
 
+.x-text .clamp-more {
+  margin-top: 2px;
+  font-weight: 400;
+}
+
 .x-media {
   margin-top: 12px;
   overflow: hidden;

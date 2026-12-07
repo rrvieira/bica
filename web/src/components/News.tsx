@@ -7,9 +7,10 @@ import { Lightbox, MediaView } from './media'
 import { ShareButton } from './Share'
 
 /** A news article: the lead one with its image above, the others with it
- *  beside. */
-export function ArticleCard({ article: a, lead, id }: { article: Article; lead: boolean; id?: string }) {
-  const [open, setOpen] = useState(false)
+ *  beside the heading, whose text goes on under it. Its body is shown on
+ *  Read more, or at once when a search's result opens it (found). */
+export function ArticleCard({ article: a, lead, id, found = false }: { article: Article; lead: boolean; id?: string; found?: boolean }) {
+  const [open, setOpen] = useState(found)
   const [zoom, setZoom] = useState(false)
   const meta = [a.source, a.author, a.publishedAt && formatAgo(a.publishedAt)].filter(Boolean)
   // A cut article is for subscribers too, whether or not the site said so.

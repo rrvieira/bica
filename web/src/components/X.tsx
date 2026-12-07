@@ -4,11 +4,13 @@ import type { Link, Media, QuotedTweet as Quoted, Tweet } from '../api'
 import { domainOf, formatCompact, xAgo } from '../format'
 import { PlainText } from '../text'
 import { aspectOf } from '../util'
+import { Clamp } from './Clamp'
 import { Avatar, Lightbox, MediaView, Verified } from './media'
 import { ShareButton } from './Share'
 
-/** A tweet, as X shows it. */
-export function TweetCard({ tweet: t, id }: { tweet: Tweet; id?: string }) {
+/** A tweet, as X shows it: a long one cut, unless a search's result opens it
+ *  (found). */
+export function TweetCard({ tweet: t, id, found = false }: { tweet: Tweet; id?: string; found?: boolean }) {
   const [open, setOpen] = useState<number | null>(null)
   const media = t.media ?? []
   return (
@@ -31,9 +33,9 @@ export function TweetCard({ tweet: t, id }: { tweet: Tweet; id?: string }) {
             </div>
           )}
           {t.text && (
-            <div className="x-text">
+            <Clamp className="x-text" more="Show more" open={found}>
               <PlainText text={t.text} network="x" />
-            </div>
+            </Clamp>
           )}
           {media.length > 0 && <XMedia media={media} onOpen={setOpen} />}
           {t.link && <XCard link={t.link} />}

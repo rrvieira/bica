@@ -2,7 +2,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, Coffee, Inbox, RotateCw } from '
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { fetchDays, fetchDigest, type Days, type Digest } from '../api'
 import { formatLongDate, formatWeekday, plural } from '../format'
-import { itemId } from '../items'
+import { addressedItem, itemId } from '../items'
 import { pauseVideos } from '../videos'
 import { SectionView } from './SectionView'
 import { State } from './State'
@@ -140,6 +140,8 @@ function topOf(key: string, nav: HTMLElement | null): number {
 function SectionTabs({ digest }: { digest: Digest }) {
   const [current, setCurrent] = useState(() => tabOf(digest))
   const [opened, setOpened] = useState(() => new Set([current]))
+  // The item a search's result opens, as the address named it at first.
+  const [found] = useState(addressedItem)
   // Where each tab left the window, to come back to it.
   const scrolls = useRef(new Map<string, number>())
   const nav = useRef<HTMLDivElement>(null)
@@ -205,7 +207,7 @@ function SectionTabs({ digest }: { digest: Digest }) {
         </div>
       )}
       {digest.sections.map(
-        (s) => (s.key === shown || opened.has(s.key)) && <SectionView key={s.key} section={s} tabbed={tabbed} hidden={s.key !== shown} />,
+        (s) => (s.key === shown || opened.has(s.key)) && <SectionView key={s.key} section={s} tabbed={tabbed} hidden={s.key !== shown} found={found} />,
       )}
       {next && (
         <button type="button" className="btn section-next" onClick={() => open(next.key, true)}>

@@ -10,9 +10,10 @@ import { ShareButton } from './Share'
 
 const profileOf = (handle: string) => `https://www.instagram.com/${handle}/`
 
-/** An Instagram post, as Instagram shows it. */
-export function InstagramPostCard({ post: p, id }: { post: InstagramPost; id?: string }) {
-  const [more, setMore] = useState(false)
+/** An Instagram post, as Instagram shows it: its caption cut to two lines,
+ *  unless a search's result opens it (found). */
+export function InstagramPostCard({ post: p, id, found = false }: { post: InstagramPost; id?: string; found?: boolean }) {
+  const [more, setMore] = useState(found)
   // Instagram crops posts to between 4:5 and 1.91:1, as the first one is.
   const aspect = Math.min(Math.max(aspectOf(p.media[0]) ?? 1, 0.8), 1.91)
   const profile = profileOf(p.author.handle)
