@@ -72,40 +72,49 @@ function GameBlock({ title, games, date, found }: GamesProps & { title: string }
   )
 }
 
-/** A game's row, which opens its page when it has one. */
-function Row({ className, url, id, found, children }: { className: string; url?: string; id: string; found: boolean; children: ReactNode }) {
-  const cls = `game ${className}${found ? ' found' : ''}`
-  return url ? (
-    <a className={cls} href={url} target="_blank" rel="noreferrer" id={id}>
-      {children}
-    </a>
-  ) : (
-    <div className={cls} id={id}>
+/** A game's row. Its teams and its centre are links, each to its page,
+ *  when it has one: the row itself isn't. */
+function Row({ className, id, found, children }: { className: string; id: string; found: boolean; children: ReactNode }) {
+  return (
+    <div className={`game ${className}${found ? ' found' : ''}`} id={id}>
       {children}
     </div>
   )
 }
 
+/** A link to a page of the game's, in a new tab, or the same without one. */
+function MaybeLink({ className, url, children }: { className: string; url?: string; children: ReactNode }) {
+  return url ? (
+    <a className={className} href={url} target="_blank" rel="noreferrer">
+      {children}
+    </a>
+  ) : (
+    <div className={className}>{children}</div>
+  )
+}
+
 /** The game's line, as a scoreboard: the home team, what goes between them,
- *  the away team. */
-function Line({ home, away, children }: { home: ReactNode; away: ReactNode; children: ReactNode }) {
+ *  which opens the game's page, the away team. */
+function Line({ game, home, away, children }: { game: Match; home: ReactNode; away: ReactNode; children: ReactNode }) {
   return (
     <div className="game-line">
       {home}
-      <div className="game-centre">{children}</div>
+      <MaybeLink className="game-centre" url={game.url}>
+        {children}
+      </MaybeLink>
       {away}
     </div>
   )
 }
 
-/** A team, its crest towards the centre. */
+/** A team, its crest towards the centre, which opens the team's page. */
 function Club({ side, home, won }: { side: MatchSide; home?: boolean; won?: boolean }) {
   return (
-    <div className={`game-club${home ? ' game-club-home' : ''}${won ? ' won' : ''}`}>
+    <MaybeLink className={`game-club${home ? ' game-club-home' : ''}${won ? ' won' : ''}`} url={side.url}>
       {home && <span className="game-name">{side.name}</span>}
       <Crest side={side} />
       {!home && <span className="game-name">{side.name}</span>}
-    </div>
+    </MaybeLink>
   )
 }
 
@@ -115,8 +124,8 @@ function Fixture({ game: g, date, id, found }: { game: Match; date: string; id: 
   const off = g.status === 'postponed' ? 'Postponed' : g.status === 'cancelled' ? 'Cancelled' : undefined
   const standing = [g.home, g.away].some((s) => s.position !== undefined || (s.form?.length ?? 0) > 0)
   return (
-    <Row className="game-fixture" url={g.url} id={id} found={found}>
-      <Line home={<Club side={g.home} home />} away={<Club side={g.away} />}>
+    <Row className="game-fixture" id={id} found={found}>
+      <Line game={g} home={<Club side={g.home} home />} away={<Club side={g.away} />}>
         {off ? <span className="game-off">{off}</span> : <span className="game-time">{formatKickoff(g.kickoff, date)}</span>}
         {!off && g.tv && g.tv.length > 0 && (
           <span className="game-sub game-tv">
@@ -190,8 +199,8 @@ function Result({ game: g, id, found }: { game: Match; id: string; found: boolea
   const home = formatGoals(g.home.goals ?? [])
   const away = formatGoals(g.away.goals ?? [])
   return (
-    <Row className="game-result" url={g.url} id={id} found={found}>
-      <Line home={<Club side={g.home} home won={winner === g.home} />} away={<Club side={g.away} won={winner === g.away} />}>
+    <Row className="game-result" id={id} found={found}>
+      <Line game={g} home={<Club side={g.home} home won={winner === g.home} />} away={<Club side={g.away} won={winner === g.away} />}>
         <span className="game-score">
           <span>{g.home.score}</span>
           <span className="game-dash">–</span>

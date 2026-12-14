@@ -489,7 +489,7 @@ type Match struct {
 	Tv   []string  `json:"tv,omitempty,omitzero"`
 	Type MatchType `json:"type"`
 
-	// URL The game's page.
+	// URL The game's page, which the panel opens from the score, or the time.
 	URL WebURL `json:"url,omitempty,omitzero"`
 }
 
@@ -526,6 +526,9 @@ type MatchSide struct {
 
 	// Score Its goals in a finished game, extra time's included, a shoot-out's not.
 	Score *int `json:"score,omitempty"`
+
+	// URL Its page, which the panel opens from its name and crest.
+	URL WebURL `json:"url,omitempty,omitzero"`
 }
 
 // MatchSideForm defines model for MatchSide.Form.

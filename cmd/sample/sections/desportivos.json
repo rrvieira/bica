@@ -10,16 +10,16 @@
     {
       "type": "match", "status": "scheduled", "kickoff": "2026-12-02T19:00:00Z",
       "competition": { "name": "Taça de Portugal", "stage": "Oitavos-de-Final" },
-      "home": { "name": "Vale do Sousa", "crest": "sample:crest/1", "form": ["win", "win", "draw", "loss", "win"] },
-      "away": { "name": "Académico do Norte", "crest": "sample:crest/2", "form": ["draw", "win", "win", "loss", "loss"] },
+      "home": { "name": "Vale do Sousa", "crest": "sample:crest/1", "url": "https://example.com/equipas/vale-do-sousa", "form": ["win", "win", "draw", "loss", "win"] },
+      "away": { "name": "Académico do Norte", "crest": "sample:crest/2", "url": "https://example.com/equipas/academico-do-norte", "form": ["draw", "win", "win", "loss", "loss"] },
       "tv": ["SportTV 1"], "odds": { "home": 2.1, "draw": 3.3, "away": 3.4, "bookmaker": "Betano" },
       "url": "https://example.com/jogos/vale-do-sousa-academico-do-norte"
     },
     {
       "type": "match", "status": "scheduled", "kickoff": "2026-12-02T20:00:00Z",
       "competition": { "name": "Liga dos Campeões", "stage": "Fase de Liga · Jornada 6" },
-      "home": { "name": "União da Foz", "crest": "sample:crest/3", "position": 9, "form": ["win", "loss", "win", "win", "draw"] },
-      "away": { "name": "Olympique du Lys", "crest": "sample:crest/4", "position": 14, "form": ["loss", "draw", "win", "loss", "win"] },
+      "home": { "name": "União da Foz", "crest": "sample:crest/3", "url": "https://example.com/equipas/uniao-da-foz", "position": 9, "form": ["win", "loss", "win", "win", "draw"] },
+      "away": { "name": "Olympique du Lys", "crest": "sample:crest/4", "url": "https://example.com/equipas/olympique-du-lys", "position": 14, "form": ["loss", "draw", "win", "loss", "win"] },
       "tv": ["SportTV 2"], "odds": { "home": 1.85, "draw": 3.6, "away": 4.2, "bookmaker": "Betano" },
       "url": "https://example.com/jogos/uniao-da-foz-olympique-du-lys"
     },
@@ -40,10 +40,10 @@
       "type": "match", "status": "finished", "kickoff": "2026-12-01T20:15:00Z",
       "competition": { "name": "Liga Portugal", "stage": "Jornada 13" },
       "home": {
-        "name": "FC Ribeira", "crest": "sample:crest/9", "score": 2,
+        "name": "FC Ribeira", "crest": "sample:crest/9", "url": "https://example.com/equipas/fc-ribeira", "score": 2,
         "goals": [{ "player": "Tiago Moura", "minute": 61 }, { "player": "André Pires", "minute": 84, "kind": "penalty" }]
       },
-      "away": { "name": "Atlético da Serra", "crest": "sample:crest/10", "score": 0 },
+      "away": { "name": "Atlético da Serra", "crest": "sample:crest/10", "url": "https://example.com/equipas/atletico-da-serra", "score": 0 },
       "url": "https://example.com/jogos/ribeira-serra"
     },
     {

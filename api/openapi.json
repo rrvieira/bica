@@ -1141,7 +1141,7 @@
           },
           "url": {
             "$ref": "#/components/schemas/WebURL",
-            "description": "The game's page."
+            "description": "The game's page, which the panel opens from the score, or the time."
           }
         }
       },
@@ -1181,6 +1181,10 @@
           "crest": {
             "$ref": "#/components/schemas/FileURL",
             "description": "Its crest, an image shown small: one with a transparent background suits the light page and the dark."
+          },
+          "url": {
+            "$ref": "#/components/schemas/WebURL",
+            "description": "Its page, which the panel opens from its name and crest."
           },
           "position": {
             "type": "integer",

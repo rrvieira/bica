@@ -176,7 +176,7 @@ func TestParseMatchProblems(t *testing.T) {
 			 "home": {"name": "A", "score": 1, "penalties": 4, "form": ["won"]},
 			 "away": {"name": "B", "aggregate": 2, "goals": [{"player": "", "minute": 0, "addedTime": 31, "kind": "header"}]}},
 			{"type": "match", "status": "scheduled", "kickoff": "2026-12-02T19:00:00Z", "competition": {"name": "Liga"}, "extraTime": true,
-			 "home": {"name": "A", "score": 0, "position": -1, "goals": [{"player": "P", "minute": 3}]}, "away": {"name": "B", "crest": "crest.png"},
+			 "home": {"name": "A", "score": 0, "position": -1, "goals": [{"player": "P", "minute": 3}]}, "away": {"name": "B", "crest": "crest.png", "url": "team/b"},
 			 "tv": ["", "2", "3", "4", "5", "6"], "odds": {"home": 1, "draw": 3.3, "away": 0}}
 		]
 	}`))
@@ -202,6 +202,7 @@ func TestParseMatchProblems(t *testing.T) {
 		"items[2].home.position",
 		"items[2].home.goals",
 		"items[2].away.crest",
+		"items[2].away.url",
 		"items[2].tv",
 		"items[2].tv[0]",
 		"items[2].odds.home",

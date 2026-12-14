@@ -369,6 +369,7 @@ func (c *checker) comments(path string, list []api.Comment, depth int, total *in
 func (c *checker) side(path string, s *api.MatchSide, status api.MatchStatus) {
 	c.text(path+".name", &s.Name, true, maxName)
 	c.file(path+".crest", &s.Crest, false)
+	c.link(path+".url", &s.URL, false)
 	if s.Position < 0 {
 		c.p.Add(path+".position", "At least 1, or left out")
 	}

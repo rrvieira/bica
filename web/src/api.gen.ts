@@ -322,7 +322,7 @@ export interface Match {
   tv?: string[];
   /** A bookmaker's decimal odds on the result after 90 minutes. */
   odds?: Odds;
-  /** The game's page. */
+  /** The game's page, which the panel opens from the score, or the time. */
   url?: WebURL;
 }
 
@@ -349,6 +349,8 @@ export interface MatchSide {
   name: string;
   /** Its crest, an image shown small: one with a transparent background suits the light page and the dark. */
   crest?: FileURL;
+  /** Its page, which the panel opens from its name and crest. */
+  url?: WebURL;
   /**
    * Its place in the competition's table (a league's, a league phase's, a group's), for a game to come. Left out where there is none: a knockout round, a friendly.
    * @min 1
