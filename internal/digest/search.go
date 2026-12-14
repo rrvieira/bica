@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/rrvieira/bica/api"
@@ -16,10 +17,11 @@ type Doc struct {
 	// Type is its type, as the contract names it: "article", "tweet".
 	Type string
 	// Source is where it is from, as a result names it: the paper,
-	// "@account", "r/subreddit".
+	// "@account", "r/subreddit", a game's competition.
 	Source string
-	// Title is an article's or a Reddit post's, Text the rest of what it
-	// says, and Comments a Reddit post's, each "u/author: text" on a line.
+	// Title is an article's, a Reddit post's or a game's, Text the rest of
+	// what it says, and Comments a Reddit post's, each "u/author: text" on
+	// a line.
 	Title, Text, Comments string
 }
 
@@ -69,8 +71,52 @@ func docOf(item any) (Doc, bool) {
 		return Doc{Type: string(it.Type), Source: "@" + it.Author.Handle, Text: text}, true
 	case *api.InstagramPost:
 		return Doc{Type: string(it.Type), Source: "@" + it.Author.Handle, Text: lines(it.Caption, it.Location, it.Author.Name)}, true
+	case *api.Match:
+		// The goals first, as the page shows them: the excerpt of a scorer.
+		return Doc{Type: string(it.Type), Source: it.Competition.Name, Title: matchTitle(it),
+			Text: lines(goals(it.Home), goals(it.Away), it.Competition.Stage)}, true
 	}
 	return Doc{}, false
+}
+
+// matchTitle is a game's teams, with the score once played:
+// "FC Ribeira 2–0 Atlético da Serra".
+func matchTitle(m *api.Match) string {
+	if m.Home.Score != nil && m.Away.Score != nil {
+		return fmt.Sprintf("%s %d–%d %s", m.Home.Name, *m.Home.Score, *m.Away.Score, m.Away.Name)
+	}
+	return m.Home.Name + " vs " + m.Away.Name
+}
+
+// goals are a team's goals as the page shows them, a player's together:
+// "FC Ribeira: Tiago Moura 61’, 90+2’ · André Pires 84’ (pen)".
+func goals(side api.MatchSide) string {
+	if len(side.Goals) == 0 {
+		return ""
+	}
+	var players []string
+	minutes := map[string][]string{}
+	for _, g := range side.Goals {
+		m := strconv.Itoa(g.Minute)
+		if g.AddedTime > 0 {
+			m += "+" + strconv.Itoa(g.AddedTime)
+		}
+		m += "’"
+		switch g.Kind {
+		case api.GoalKindPenalty:
+			m += " (pen)"
+		case api.GoalKindOwnGoal:
+			m += " (og)"
+		}
+		if _, ok := minutes[g.Player]; !ok {
+			players = append(players, g.Player)
+		}
+		minutes[g.Player] = append(minutes[g.Player], m)
+	}
+	for i, p := range players {
+		players[i] = p + " " + strings.Join(minutes[p], ", ")
+	}
+	return side.Name + ": " + strings.Join(players, " · ")
 }
 
 var (

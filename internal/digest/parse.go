@@ -23,6 +23,12 @@ const (
 	maxStories  = 100
 	maxComments = 500
 	maxDepth    = 10
+	maxTV       = 5
+	maxForm     = 10
+	maxGoals    = 30
+
+	maxMinute    = 130 // extra time's last, with room
+	maxAddedTime = 30
 
 	maxName    = 100  // names, handles, sources, flairs, section titles
 	maxTitle   = 500  // titles, link titles, locations
@@ -89,6 +95,8 @@ func decodeItem(raw json.RawMessage) (item any, field, msg string) {
 		item = &api.InstagramPost{}
 	case string(api.InstagramStoriesTypeInstagramStories):
 		item = &api.InstagramStories{}
+	case string(api.MatchTypeMatch):
+		item = &api.Match{}
 	case "":
 		return nil, ".type", "Required, one of " + strings.Join(Types, ", ")
 	default:
@@ -302,6 +310,38 @@ func checkItem(c *checker, path string, item any) {
 			c.media(fmt.Sprintf("%s.stories[%d].media", path, i), &it.Stories[i].Media)
 		}
 
+	case *api.Match:
+		if !it.Status.Valid() {
+			c.p.Add(path+".status", "Required, one of scheduled, finished, postponed, cancelled")
+		}
+		if it.Kickoff.IsZero() {
+			c.p.Add(path+".kickoff", "Required")
+		}
+		c.text(path+".competition.name", &it.Competition.Name, true, maxName)
+		c.text(path+".competition.stage", &it.Competition.Stage, false, maxName)
+		c.side(path+".home", &it.Home, it.Status)
+		c.side(path+".away", &it.Away, it.Status)
+		c.pair(path, "penalties", it.Home.Penalties, it.Away.Penalties)
+		c.pair(path, "aggregate", it.Home.Aggregate, it.Away.Aggregate)
+		if it.ExtraTime && it.Status.Valid() && it.Status != api.MatchStatusFinished {
+			c.p.Add(path+".extraTime", "Only for a finished game")
+		}
+		if len(it.Tv) > maxTV {
+			c.p.Add(path+".tv", fmt.Sprintf("At most %d", maxTV))
+		}
+		for i := range it.Tv {
+			c.text(fmt.Sprintf("%s.tv[%d]", path, i), &it.Tv[i], true, maxName)
+		}
+		if it.Odds != (api.Odds{}) {
+			for field, v := range map[string]float64{"home": it.Odds.Home, "draw": it.Odds.Draw, "away": it.Odds.Away} {
+				if !(v > 1) {
+					c.p.Add(path+".odds."+field, "Required, as decimal odds: over 1")
+				}
+			}
+			c.text(path+".odds.bookmaker", &it.Odds.Bookmaker, false, maxName)
+		}
+		c.link(path+".url", &it.URL, false)
+
 	default:
 		panic(fmt.Sprintf("digest: not an item: %T", item))
 	}
@@ -321,6 +361,70 @@ func (c *checker) comments(path string, list []api.Comment, depth int, total *in
 		c.name(p+".author", &cm.Author, true, "/u/", "u/")
 		c.text(p+".text", &cm.Text, true, maxText)
 		c.comments(p+".replies", cm.Replies, depth+1, total)
+	}
+}
+
+// side checks a team of a game whose status is given: only a finished game
+// has scores and goals, and it needs the score.
+func (c *checker) side(path string, s *api.MatchSide, status api.MatchStatus) {
+	c.text(path+".name", &s.Name, true, maxName)
+	c.file(path+".crest", &s.Crest, false)
+	if s.Position < 0 {
+		c.p.Add(path+".position", "At least 1, or left out")
+	}
+	if len(s.Form) > maxForm {
+		c.p.Add(path+".form", fmt.Sprintf("At most %d", maxForm))
+	}
+	for i, f := range s.Form {
+		if !f.Valid() {
+			c.p.Add(fmt.Sprintf("%s.form[%d]", path, i), `One of "win", "draw", "loss"`)
+		}
+	}
+	// A status that isn't one says nothing of the rest.
+	played := !status.Valid() || status == api.MatchStatusFinished
+	for _, n := range []struct {
+		field string
+		v     *int
+	}{{"score", s.Score}, {"penalties", s.Penalties}, {"aggregate", s.Aggregate}} {
+		switch {
+		case n.v == nil:
+		case !played:
+			c.p.Add(path+"."+n.field, "Only for a finished game")
+		case *n.v < 0:
+			c.p.Add(path+"."+n.field, "Can't be negative")
+		}
+	}
+	if status == api.MatchStatusFinished && s.Score == nil {
+		c.p.Add(path+".score", "Required for a finished game")
+	}
+	switch {
+	case len(s.Goals) > 0 && !played:
+		c.p.Add(path+".goals", "Only for a finished game")
+	case len(s.Goals) > maxGoals:
+		c.p.Add(path+".goals", fmt.Sprintf("At most %d", maxGoals))
+	}
+	for i := range s.Goals {
+		g, gp := &s.Goals[i], fmt.Sprintf("%s.goals[%d]", path, i)
+		c.text(gp+".player", &g.Player, true, maxName)
+		if g.Minute < 1 || g.Minute > maxMinute {
+			c.p.Add(gp+".minute", fmt.Sprintf("From 1 to %d", maxMinute))
+		}
+		if g.AddedTime < 0 || g.AddedTime > maxAddedTime {
+			c.p.Add(gp+".addedTime", fmt.Sprintf("From 0 to %d, or left out", maxAddedTime))
+		}
+		if g.Kind != "" && !g.Kind.Valid() {
+			c.p.Add(gp+".kind", `One of "goal", "penalty", "ownGoal", or left out`)
+		}
+	}
+}
+
+// pair checks a number of a game given for both its teams, or neither.
+func (c *checker) pair(path, field string, home, away *int) {
+	switch {
+	case home == nil && away != nil:
+		c.p.Add(path+".home."+field, "Required, as the away team's is given")
+	case home != nil && away == nil:
+		c.p.Add(path+".away."+field, "Required, as the home team's is given")
 	}
 }
 
@@ -384,6 +488,11 @@ func itemRefs(path string, item any) []Ref {
 			refs = append(refs, mediaRefs(fmt.Sprintf("%s.stories[%d].media", path, i), &it.Stories[i].Media)...)
 		}
 		return refs
+	case *api.Match:
+		return slices.Concat(
+			optionalRef(path+".home.crest", &it.Home.Crest),
+			optionalRef(path+".away.crest", &it.Away.Crest),
+		)
 	}
 	panic(fmt.Sprintf("digest: not an item: %T", item))
 }

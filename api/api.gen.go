@@ -50,6 +50,27 @@ func (e CoverType) Valid() bool {
 	}
 }
 
+// Defines values for GoalKind.
+const (
+	GoalKindGoal    GoalKind = "goal"
+	GoalKindOwnGoal GoalKind = "ownGoal"
+	GoalKindPenalty GoalKind = "penalty"
+)
+
+// Valid indicates whether the value is a known member of the GoalKind enum.
+func (e GoalKind) Valid() bool {
+	switch e {
+	case GoalKindGoal:
+		return true
+	case GoalKindOwnGoal:
+		return true
+	case GoalKindPenalty:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for InstagramPostType.
 const (
 	InstagramPostTypeInstagramPost InstagramPostType = "instagram_post"
@@ -74,6 +95,66 @@ const (
 func (e InstagramStoriesType) Valid() bool {
 	switch e {
 	case InstagramStoriesTypeInstagramStories:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MatchStatus.
+const (
+	MatchStatusCancelled MatchStatus = "cancelled"
+	MatchStatusFinished  MatchStatus = "finished"
+	MatchStatusPostponed MatchStatus = "postponed"
+	MatchStatusScheduled MatchStatus = "scheduled"
+)
+
+// Valid indicates whether the value is a known member of the MatchStatus enum.
+func (e MatchStatus) Valid() bool {
+	switch e {
+	case MatchStatusCancelled:
+		return true
+	case MatchStatusFinished:
+		return true
+	case MatchStatusPostponed:
+		return true
+	case MatchStatusScheduled:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MatchType.
+const (
+	MatchTypeMatch MatchType = "match"
+)
+
+// Valid indicates whether the value is a known member of the MatchType enum.
+func (e MatchType) Valid() bool {
+	switch e {
+	case MatchTypeMatch:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MatchSideForm.
+const (
+	MatchSideFormDraw MatchSideForm = "draw"
+	MatchSideFormLoss MatchSideForm = "loss"
+	MatchSideFormWin  MatchSideForm = "win"
+)
+
+// Valid indicates whether the value is a known member of the MatchSideForm enum.
+func (e MatchSideForm) Valid() bool {
+	switch e {
+	case MatchSideFormDraw:
+		return true
+	case MatchSideFormLoss:
+		return true
+	case MatchSideFormWin:
 		return true
 	default:
 		return false
@@ -117,6 +198,7 @@ func (e RedditPostType) Valid() bool {
 const (
 	SearchResultTypeArticle       SearchResultType = "article"
 	SearchResultTypeInstagramPost SearchResultType = "instagram_post"
+	SearchResultTypeMatch         SearchResultType = "match"
 	SearchResultTypeRedditPost    SearchResultType = "reddit_post"
 	SearchResultTypeTweet         SearchResultType = "tweet"
 )
@@ -127,6 +209,8 @@ func (e SearchResultType) Valid() bool {
 	case SearchResultTypeArticle:
 		return true
 	case SearchResultTypeInstagramPost:
+		return true
+	case SearchResultTypeMatch:
 		return true
 	case SearchResultTypeRedditPost:
 		return true
@@ -212,6 +296,15 @@ type Comment struct {
 
 	// Text Markdown.
 	Text string `json:"text"`
+}
+
+// Competition What a game is of.
+type Competition struct {
+	// Name The competition, e.g. "Liga Portugal", "UEFA Champions League".
+	Name string `json:"name"`
+
+	// Stage Its round or stage, e.g. "Jornada 14", "Fase de Liga · Jornada 7", "Oitavos-de-Final · 2.ª mão".
+	Stage string `json:"stage,omitempty,omitzero"`
 }
 
 // Cover A newspaper's front page of the day.
@@ -300,6 +393,24 @@ type Fragment struct {
 	Text  string `json:"text"`
 }
 
+// Goal A goal, shown as "Samu 85’", a player's goals together: "Victor Froholdt 39’, 48’".
+type Goal struct {
+	// AddedTime How far into added time: 2 for 45+2’.
+	AddedTime int `json:"addedTime,omitempty,omitzero"`
+
+	// Kind A penalty is marked "(pen)", an own goal "(og)".
+	Kind GoalKind `json:"kind,omitempty,omitzero"`
+
+	// Minute The minute: 45 for 45+2’.
+	Minute int `json:"minute"`
+
+	// Player Who scored it; for an own goal, the player of the other team.
+	Player string `json:"player"`
+}
+
+// GoalKind A penalty is marked "(pen)", an own goal "(og)".
+type GoalKind string
+
 // InstagramPost An Instagram post, shown as Instagram does: a carousel when it has several media, cropped to between 4:5 and 1.91:1 as the first is.
 type InstagramPost struct {
 	// Author Who posted on X or Instagram.
@@ -351,6 +462,75 @@ type Link struct {
 	URL WebURL `json:"url"`
 }
 
+// Match A football game: one to come, with its kick-off, channels, odds and the teams' places and form, or one played, with its score and scorers. Consecutive matches show as one panel: those to come under Today, then those played under Results, each grouped by competition and stage in the order sent. Its row opens its url.
+type Match struct {
+	// Away The away team.
+	Away MatchSide `json:"away"`
+
+	// Competition What a game is of.
+	Competition Competition `json:"competition"`
+
+	// ExtraTime It went to extra time.
+	ExtraTime bool `json:"extraTime,omitempty,omitzero"`
+
+	// Home The home team, shown first.
+	Home MatchSide `json:"home"`
+
+	// Kickoff When it starts, or started. Shown as the time of day, with the weekday when not of the digest's day.
+	Kickoff time.Time `json:"kickoff"`
+
+	// Odds A bookmaker's decimal odds on the result after 90 minutes.
+	Odds Odds `json:"odds,omitempty,omitzero"`
+
+	// Status To come (`scheduled`), played (`finished`), or not to be played when planned. Only a finished game has scores, goals, penalties, an aggregate and extra time, and it needs both scores.
+	Status MatchStatus `json:"status"`
+
+	// Tv The channels showing it, e.g. "SportTV 1".
+	Tv   []string  `json:"tv,omitempty,omitzero"`
+	Type MatchType `json:"type"`
+
+	// URL The game's page.
+	URL WebURL `json:"url,omitempty,omitzero"`
+}
+
+// MatchStatus To come (`scheduled`), played (`finished`), or not to be played when planned. Only a finished game has scores, goals, penalties, an aggregate and extra time, and it needs both scores.
+type MatchStatus string
+
+// MatchType defines model for Match.Type.
+type MatchType string
+
+// MatchSide A team in a game.
+type MatchSide struct {
+	// Aggregate Its goals over both legs of a tie, on the second leg: given for both teams, or neither.
+	Aggregate *int `json:"aggregate,omitempty"`
+
+	// Crest Its crest, an image shown small: one with a transparent background suits the light page and the dark.
+	//
+	// Examples: https://example.com/photo.jpg, /api/media/5f2b…e1.jpg
+	Crest FileURL `json:"crest,omitempty,omitzero"`
+
+	// Form Its latest results, oldest first. The page shows the last five, the latest on the right.
+	Form []MatchSideForm `json:"form,omitempty,omitzero"`
+
+	// Goals The goals it was given, in the order scored. An own goal is listed under the team it counted for.
+	Goals []Goal `json:"goals,omitempty,omitzero"`
+
+	// Name e.g. "FC Porto".
+	Name string `json:"name"`
+
+	// Penalties Its penalties scored in a shoot-out: given for both teams, or neither.
+	Penalties *int `json:"penalties,omitempty"`
+
+	// Position Its place in the competition's table (a league's, a league phase's, a group's), for a game to come. Left out where there is none: a knockout round, a friendly.
+	Position int `json:"position,omitempty,omitzero"`
+
+	// Score Its goals in a finished game, extra time's included, a shoot-out's not.
+	Score *int `json:"score,omitempty"`
+}
+
+// MatchSideForm defines model for MatchSide.Form.
+type MatchSideForm string
+
 // Media An image or a video, which Bica fetches and keeps.
 type Media struct {
 	// Alt What it shows, for who can't see it.
@@ -384,6 +564,21 @@ type MediaUsage struct {
 
 	// MaxFileSize The largest file Bica takes, in bytes, fetched or sent to POST /api/media: a populator choosing among a video's sizes takes one under it.
 	MaxFileSize int64 `json:"maxFileSize"`
+}
+
+// Odds A bookmaker's decimal odds on the result after 90 minutes.
+type Odds struct {
+	// Away On the away team winning.
+	Away float64 `json:"away"`
+
+	// Bookmaker Whose odds they are, e.g. "Betano".
+	Bookmaker string `json:"bookmaker,omitempty,omitzero"`
+
+	// Draw On a draw.
+	Draw float64 `json:"draw"`
+
+	// Home On the home team winning, e.g. 1.44.
+	Home float64 `json:"home"`
 }
 
 // Problems defines model for Problems.
@@ -477,12 +672,12 @@ type SearchResult struct {
 	Section      string `json:"section"`
 	SectionTitle string `json:"sectionTitle"`
 
-	// Source Where it is from: the paper, `@account` or `r/subreddit`.
+	// Source Where it is from: the paper, `@account`, `r/subreddit`, or a game's competition.
 	//
-	// Examples: Record, @TrollFootball, r/benfica
+	// Examples: Record, @TrollFootball, r/fcporto
 	Source string `json:"source"`
 
-	// Title An article's or a Reddit post's title, whole, with the words found marked; empty for the others.
+	// Title An article's, a Reddit post's or a game's title, whole, with the words found marked; empty for the others. A game's is its teams, with the score once played: "FC Ribeira 2–0 Atlético da Serra".
 	Title Excerpt          `json:"title"`
 	Type  SearchResultType `json:"type"`
 }
@@ -514,7 +709,7 @@ type Section struct {
 
 // SectionInput A section, as populators send it.
 type SectionInput struct {
-	// Items The items, in the order they show, possibly none. Consecutive covers show as a row of front pages, and consecutive instagram_stories as Instagram's row of stories.
+	// Items The items, in the order they show, possibly none. Consecutive covers show as a row of front pages, consecutive instagram_stories as Instagram's row of stories, and consecutive matches as one panel of games.
 	Items []Item `json:"items"`
 
 	// Order Where the section goes on the page: lowest first, then by key.
@@ -842,6 +1037,40 @@ func (t *Item) MergeInstagramStories(v InstagramStories) error {
 	return err
 }
 
+// AsMatch returns the union data inside the Item as a Match
+func (t Item) AsMatch() (Match, error) {
+	var body Match
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromMatch overwrites any union data inside the Item as the provided Match
+func (t *Item) FromMatch(v Match) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"match"}`))
+	t.union = b
+	return err
+}
+
+// MergeMatch performs a merge with any union data inside the Item, using the provided Match
+func (t *Item) MergeMatch(v Match) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"match"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t Item) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"type"`
@@ -864,6 +1093,8 @@ func (t Item) ValueByDiscriminator() (any, error) {
 		return t.AsInstagramPost()
 	case "instagram_stories":
 		return t.AsInstagramStories()
+	case "match":
+		return t.AsMatch()
 	case "reddit_post":
 		return t.AsRedditPost()
 	case "tweet":
@@ -1025,9 +1256,9 @@ type ClientInterface interface {
 
 	// Search Search the days kept
 	//
-	// Looks for words in every item of the days kept, today's included: articles' titles, leads, kickers, bodies and authors; posts' text on X, and the post quoted; Instagram's captions and places; Reddit's titles, text, flairs and comments; and where each is from: the paper, the account, the subreddit. Front pages and stories, which have no text, aren't searched.
+	// Looks for words in every item of the days kept, today's included: articles' titles, leads, kickers, bodies and authors; posts' text on X, and the post quoted; Instagram's captions and places; Reddit's titles, text, flairs and comments; games' teams, stages and scorers; and where each is from: the paper, the account, the subreddit, the competition. Front pages and stories, which have no text, aren't searched.
 	//
-	// Case and accents don't count: `eleicoes` finds "Eleições". Each word is found as a word or a word's start (`benfic` finds "Benfica"), and every one must be in the item; words in double quotes are a phrase, found as written.
+	// Case and accents don't count: `eleicoes` finds "Eleições". Each word is found as a word or a word's start (`ribeir` finds "Ribeira"), and every one must be in the item; words in double quotes are a phrase, found as written.
 	//
 	// Corresponds with GET /api/search (the `Search` operationId).
 	Search(ctx context.Context, params *SearchParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -1229,9 +1460,9 @@ func (c *Client) GetOpenAPI(ctx context.Context, reqEditors ...RequestEditorFn) 
 
 // Search Search the days kept
 //
-// Looks for words in every item of the days kept, today's included: articles' titles, leads, kickers, bodies and authors; posts' text on X, and the post quoted; Instagram's captions and places; Reddit's titles, text, flairs and comments; and where each is from: the paper, the account, the subreddit. Front pages and stories, which have no text, aren't searched.
+// Looks for words in every item of the days kept, today's included: articles' titles, leads, kickers, bodies and authors; posts' text on X, and the post quoted; Instagram's captions and places; Reddit's titles, text, flairs and comments; games' teams, stages and scorers; and where each is from: the paper, the account, the subreddit, the competition. Front pages and stories, which have no text, aren't searched.
 //
-// Case and accents don't count: `eleicoes` finds "Eleições". Each word is found as a word or a word's start (`benfic` finds "Benfica"), and every one must be in the item; words in double quotes are a phrase, found as written.
+// Case and accents don't count: `eleicoes` finds "Eleições". Each word is found as a word or a word's start (`ribeir` finds "Ribeira"), and every one must be in the item; words in double quotes are a phrase, found as written.
 //
 // Corresponds with GET /api/search (the `Search` operationId).
 func (c *Client) Search(ctx context.Context, params *SearchParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -1914,9 +2145,9 @@ type ClientWithResponsesInterface interface {
 
 	// SearchWithResponse Search the days kept
 	//
-	// Looks for words in every item of the days kept, today's included: articles' titles, leads, kickers, bodies and authors; posts' text on X, and the post quoted; Instagram's captions and places; Reddit's titles, text, flairs and comments; and where each is from: the paper, the account, the subreddit. Front pages and stories, which have no text, aren't searched.
+	// Looks for words in every item of the days kept, today's included: articles' titles, leads, kickers, bodies and authors; posts' text on X, and the post quoted; Instagram's captions and places; Reddit's titles, text, flairs and comments; games' teams, stages and scorers; and where each is from: the paper, the account, the subreddit, the competition. Front pages and stories, which have no text, aren't searched.
 	//
-	// Case and accents don't count: `eleicoes` finds "Eleições". Each word is found as a word or a word's start (`benfic` finds "Benfica"), and every one must be in the item; words in double quotes are a phrase, found as written.
+	// Case and accents don't count: `eleicoes` finds "Eleições". Each word is found as a word or a word's start (`ribeir` finds "Ribeira"), and every one must be in the item; words in double quotes are a phrase, found as written.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -2722,9 +2953,9 @@ func (c *ClientWithResponses) GetOpenAPIWithResponse(ctx context.Context, reqEdi
 
 // SearchWithResponse Search the days kept
 //
-// Looks for words in every item of the days kept, today's included: articles' titles, leads, kickers, bodies and authors; posts' text on X, and the post quoted; Instagram's captions and places; Reddit's titles, text, flairs and comments; and where each is from: the paper, the account, the subreddit. Front pages and stories, which have no text, aren't searched.
+// Looks for words in every item of the days kept, today's included: articles' titles, leads, kickers, bodies and authors; posts' text on X, and the post quoted; Instagram's captions and places; Reddit's titles, text, flairs and comments; games' teams, stages and scorers; and where each is from: the paper, the account, the subreddit, the competition. Front pages and stories, which have no text, aren't searched.
 //
-// Case and accents don't count: `eleicoes` finds "Eleições". Each word is found as a word or a word's start (`benfic` finds "Benfica"), and every one must be in the item; words in double quotes are a phrase, found as written.
+// Case and accents don't count: `eleicoes` finds "Eleições". Each word is found as a word or a word's start (`ribeir` finds "Ribeira"), and every one must be in the item; words in double quotes are a phrase, found as written.
 //
 // Returns a wrapper object for the known response body format(s).
 //

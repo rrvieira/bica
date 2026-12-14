@@ -124,6 +124,100 @@ func TestParseProblems(t *testing.T) {
 	}
 }
 
+func TestParseMatches(t *testing.T) {
+	s, err := Parse(request(t, `{
+		"title": "Desportivos",
+		"items": [
+			{"type": "match", "status": "scheduled", "kickoff": "2026-12-02T19:00:00Z",
+			 "competition": {"name": " Taça de Portugal ", "stage": "Oitavos-de-Final"},
+			 "home": {"name": "Vale do Sousa ", "crest": "https://cdn.test/crest/1.png", "position": 3, "form": ["win", "draw", "loss"]},
+			 "away": {"name": "Académico do Norte"},
+			 "tv": [" SportTV 1 "], "odds": {"home": 2.1, "draw": 3.3, "away": 3.4, "bookmaker": "Betano"}},
+			{"type": "match", "status": "finished", "kickoff": "2026-12-01T20:00:00Z", "extraTime": true,
+			 "competition": {"name": "Taça da Liga"},
+			 "home": {"name": "Northbridge", "score": 0, "penalties": 4, "aggregate": 0},
+			 "away": {"name": "Kingsford", "score": 0, "penalties": 3, "aggregate": 0,
+			  "goals": [{"player": " Tom Reyes ", "minute": 90, "addedTime": 3, "kind": "ownGoal"}]}}
+		]
+	}`))
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+	coming := s.Items[0].(*api.Match)
+	if coming.Competition.Name != "Taça de Portugal" || coming.Home.Name != "Vale do Sousa" || coming.Tv[0] != "SportTV 1" ||
+		coming.Home.Position != 3 || coming.Odds.Draw != 3.3 || coming.Home.Score != nil {
+		t.Errorf("game to come = %+v", coming)
+	}
+	played := s.Items[1].(*api.Match)
+	if played.Home.Score == nil || *played.Home.Score != 0 || *played.Away.Penalties != 3 || played.Away.Goals[0].Player != "Tom Reyes" {
+		t.Errorf("game played = %+v", played)
+	}
+	// A 0-0 is kept, not taken for scores left out.
+	b, err := json.Marshal(played)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`"score":0`, `"aggregate":0`, `"penalties":4`, `"extraTime":true`} {
+		if !strings.Contains(string(b), want) {
+			t.Errorf("encoded game lacks %s: %s", want, b)
+		}
+	}
+	if strings.Contains(string(b), `"odds"`) || strings.Contains(string(b), `"position"`) {
+		t.Errorf("zero values were encoded: %s", b)
+	}
+}
+
+func TestParseMatchProblems(t *testing.T) {
+	_, err := Parse(request(t, `{
+		"title": "Desportivos",
+		"items": [
+			{"type": "match", "status": "live", "competition": {"name": ""}, "home": {"name": "A"}, "away": {"name": ""}},
+			{"type": "match", "status": "finished", "kickoff": "2026-12-01T20:00:00Z", "competition": {"name": "Liga"},
+			 "home": {"name": "A", "score": 1, "penalties": 4, "form": ["won"]},
+			 "away": {"name": "B", "aggregate": 2, "goals": [{"player": "", "minute": 0, "addedTime": 31, "kind": "header"}]}},
+			{"type": "match", "status": "scheduled", "kickoff": "2026-12-02T19:00:00Z", "competition": {"name": "Liga"}, "extraTime": true,
+			 "home": {"name": "A", "score": 0, "position": -1, "goals": [{"player": "P", "minute": 3}]}, "away": {"name": "B", "crest": "crest.png"},
+			 "tv": ["", "2", "3", "4", "5", "6"], "odds": {"home": 1, "draw": 3.3, "away": 0}}
+		]
+	}`))
+	got, ok := problems.As(err)
+	if !ok {
+		t.Fatalf("Parse = %v, want problems", err)
+	}
+	want := []string{
+		"items[0].status",
+		"items[0].kickoff",
+		"items[0].competition.name",
+		"items[0].away.name",
+		"items[1].home.form[0]",
+		"items[1].home.aggregate",
+		"items[1].away.score",
+		"items[1].away.penalties",
+		"items[1].away.goals[0].player",
+		"items[1].away.goals[0].minute",
+		"items[1].away.goals[0].addedTime",
+		"items[1].away.goals[0].kind",
+		"items[2].extraTime",
+		"items[2].home.score",
+		"items[2].home.position",
+		"items[2].home.goals",
+		"items[2].away.crest",
+		"items[2].tv",
+		"items[2].tv[0]",
+		"items[2].odds.home",
+		"items[2].odds.away",
+	}
+	if fields := slices.Sorted(maps.Keys(got)); !slices.Equal(fields, slices.Sorted(slices.Values(want))) {
+		t.Errorf("problems in %v, want %v", fields, want)
+	}
+	if msg := got["items[2].home.score"]; msg != "Only for a finished game" {
+		t.Errorf("a score before the game: %q", msg)
+	}
+	if msg := got["items[1].away.score"]; msg != "Required for a finished game" {
+		t.Errorf("a finished game without a score: %q", msg)
+	}
+}
+
 func TestParseRequiresItems(t *testing.T) {
 	_, err := Parse(request(t, `{"title": "Empty"}`))
 	if p, _ := problems.As(err); p["items"] == "" {
@@ -156,7 +250,9 @@ func TestRefs(t *testing.T) {
 			 "link": {"url": "https://news.test/", "image": "https://i.test/card.jpg"}},
 			{"type": "tweet", "author": {"handle": "a", "avatar": "https://i.test/a.jpg"}, "text": "t",
 			 "quoted": {"author": {"handle": "b", "avatar": "https://i.test/b.jpg"}, "media": [{"url": "https://i.test/q.jpg"}]}},
-			{"type": "instagram_stories", "author": {"handle": "c"}, "stories": [{"media": {"url": "https://i.test/s.jpg"}}]}
+			{"type": "instagram_stories", "author": {"handle": "c"}, "stories": [{"media": {"url": "https://i.test/s.jpg"}}]},
+			{"type": "match", "status": "scheduled", "kickoff": "2026-12-02T19:00:00Z", "competition": {"name": "Liga"},
+			 "home": {"name": "A"}, "away": {"name": "B", "crest": "https://i.test/b.png"}}
 		]
 	}`))
 	if err != nil {
@@ -177,6 +273,7 @@ func TestRefs(t *testing.T) {
 		"items[2].quoted.author.avatar",
 		"items[2].quoted.media[0].url",
 		"items[3].stories[0].media.url",
+		"items[4].away.crest",
 	}
 	if !slices.Equal(paths, want) {
 		t.Errorf("refs = %v, want %v", paths, want)

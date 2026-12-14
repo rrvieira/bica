@@ -6,6 +6,7 @@ import (
 	"image"
 	"image/color"
 	"image/jpeg"
+	"image/png"
 	"math"
 	"strconv"
 )
@@ -20,18 +21,29 @@ var sizes = map[string][2]int{
 	"avatar":   {200, 200},
 	"icon":     {128, 128},
 	"card":     {1200, 630},
+	"crest":    {128, 128},
 }
 
-// draw returns a JPEG image of the given kind: an abstract scene, a
-// newspaper's front page, or someone's portrait, its colours told by n.
-func draw(kind, n string) ([]byte, error) {
+// draw returns an image of the given kind, and its media type: an abstract
+// scene, a newspaper's front page or someone's portrait as a JPEG, or a
+// club's crest as a PNG with a transparent background, as crests come; its
+// colours told by n.
+func draw(kind, n string) ([]byte, string, error) {
 	size, ok := sizes[kind]
 	if !ok {
-		return nil, fmt.Errorf("no kind of image %q", kind)
+		return nil, "", fmt.Errorf("no kind of image %q", kind)
 	}
 	seed, _ := strconv.Atoi(n)
 	img := image.NewRGBA(image.Rect(0, 0, size[0], size[1]))
 	hue := math.Mod(float64(seed)*67+float64(len(kind))*29, 360)
+	var b bytes.Buffer
+	if kind == "crest" {
+		drawCrest(img, hue)
+		if err := png.Encode(&b, img); err != nil {
+			return nil, "", err
+		}
+		return b.Bytes(), "image/png", nil
+	}
 	switch kind {
 	case "cover":
 		drawCover(img, hue)
@@ -40,11 +52,43 @@ func draw(kind, n string) ([]byte, error) {
 	default:
 		drawScene(img, hue, seed)
 	}
-	var b bytes.Buffer
 	if err := jpeg.Encode(&b, img, &jpeg.Options{Quality: 82}); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return b.Bytes(), nil
+	return b.Bytes(), "image/jpeg", nil
+}
+
+// drawCrest draws a shield with a stripe down its middle, on nothing.
+func drawCrest(img *image.RGBA, hue float64) {
+	w, h := float64(img.Bounds().Dx()), float64(img.Bounds().Dy())
+	edge, field, stripe := hsv(hue, 0.7, 0.45), hsv(hue, 0.65, 0.8), hsv(hue+180, 0.1, 1)
+	left, right, top, waist, tip := w*0.14, w*0.86, h*0.08, h*0.55, h*0.94
+	// inside reports whether x, y is in the shield shrunk by in pixels: its
+	// sides straight down to the waist, then closing to the tip.
+	inside := func(x, y, in float64) bool {
+		if y < top+in || y > tip-in {
+			return false
+		}
+		half := (right - left) / 2
+		if y > waist {
+			half *= (tip - y) / (tip - waist)
+		}
+		return x > w/2-half+in && x < w/2+half-in
+	}
+	for y := range img.Bounds().Dy() {
+		for x := range img.Bounds().Dx() {
+			fx, fy := float64(x)+0.5, float64(y)+0.5
+			switch {
+			case !inside(fx, fy, 0):
+			case !inside(fx, fy, w*0.05):
+				img.Set(x, y, edge)
+			case fx > w*0.42 && fx < w*0.58:
+				img.Set(x, y, stripe)
+			default:
+				img.Set(x, y, field)
+			}
+		}
+	}
 }
 
 // drawScene draws a sky over hills, with a sun.

@@ -25,10 +25,10 @@ func withItems(date digest.Date, key, title string, order int, items ...string) 
 
 const (
 	cover    = `{"type": "cover", "source": "Record", "image": {"url": "/api/media/a.jpg"}}`
-	election = `{"type": "article", "kicker": "Futebol", "title": "Rui Costa reeleito nas eleições do Benfica", "summary": "O presidente venceu com 62% dos votos.", "body": "A votação decorreu no Estádio da Luz.", "source": "Record", "author": "Ana Silva"}`
+	election = `{"type": "article", "kicker": "Futebol", "title": "André Villas-Boas reeleito nas eleições do Porto", "summary": "O presidente venceu com 62% dos votos.", "body": "A votação decorreu no Estádio do Dragão.", "source": "Record", "author": "Ana Silva"}`
 	budget   = `{"type": "article", "title": "Orçamento aprovado", "summary": "O parlamento aprovou o orçamento.", "source": "Público"}`
-	thread   = `{"type": "reddit_post", "subreddit": "benfica", "author": "ze", "title": "Debate", "text": "Quem ganha?", "comments": [{"author": "rita", "text": "Ganha o Rui Costa", "replies": [{"author": "rui", "text": "Concordo"}]}]}`
-	tweet    = `{"type": "tweet", "author": {"handle": "TrollFootball", "name": "Troll Football"}, "text": "The Benfica elections are tomorrow", "quoted": {"author": {"handle": "SLBenfica"}, "text": "Vote!"}}`
+	thread   = `{"type": "reddit_post", "subreddit": "fcporto", "author": "ze", "title": "Debate", "text": "Quem ganha no Porto?", "comments": [{"author": "rita", "text": "Ganha o André Villas-Boas", "replies": [{"author": "andre", "text": "Concordo"}]}]}`
+	tweet    = `{"type": "tweet", "author": {"handle": "TrollFootball", "name": "Troll Football"}, "text": "The Porto elections are tomorrow", "quoted": {"author": {"handle": "FCPorto"}, "text": "Vote!"}}`
 	post     = `{"type": "instagram_post", "author": {"handle": "nunomarkl"}, "media": [{"url": "/api/media/b.jpg"}], "caption": "Bom dia, Lisboa", "location": "Lisboa"}`
 )
 
@@ -78,13 +78,13 @@ func TestSearch(t *testing.T) {
 		// Case and accents don't count; words are found by their start.
 		"ELEICOES":    {"2026-12-02 desportivos 1"},
 		"orcamento":   {"2026-12-01 jornal 0"},
-		"benfic":      {"2026-12-02 desportivos 1", "2026-12-02 reddit 0", "2026-12-02 x 0"},
-		"benfica rui": {"2026-12-02 desportivos 1", "2026-12-02 reddit 0"},
+		"port":        {"2026-12-02 desportivos 1", "2026-12-02 reddit 0", "2026-12-02 x 0"},
+		"porto andre": {"2026-12-02 desportivos 1", "2026-12-02 reddit 0"},
 		// A phrase as written.
-		`"rui costa reeleito"`: {"2026-12-02 desportivos 1"},
-		`"costa rui"`:          nil,
+		`"villas boas reeleito"`: {"2026-12-02 desportivos 1"},
+		`"boas villas"`:          nil,
 		// A phrase being typed: its last word a start.
-		`"rui cos`: {"2026-12-02 desportivos 1", "2026-12-02 reddit 0"},
+		`"andre vil`: {"2026-12-02 desportivos 1", "2026-12-02 reddit 0"},
 		// The source, the names and the quoted post.
 		"record":        {"2026-12-02 desportivos 1"},
 		"ana silva":     {"2026-12-02 desportivos 1"},
@@ -93,9 +93,9 @@ func TestSearch(t *testing.T) {
 		"lisboa":        {"2026-12-02 x 1"},
 		"concordo":      {"2026-12-02 reddit 0"},
 		// FTS5's syntax is only text.
-		"benfica OR orçamento": nil,
-		"pós-jogo AND (":       nil,
-		`benfica*:"`:           {"2026-12-02 desportivos 1", "2026-12-02 reddit 0", "2026-12-02 x 0"},
+		"porto OR orçamento": nil,
+		"pós-jogo AND (":     nil,
+		`porto*:"`:           {"2026-12-02 desportivos 1", "2026-12-02 reddit 0", "2026-12-02 x 0"},
 	} {
 		if got := found(t, s, q); !slices.Equal(got, want) {
 			t.Errorf("Search(%q) = %q, want %q", q, got, want)
@@ -107,19 +107,19 @@ func TestSearch(t *testing.T) {
 	}
 
 	// What a hit shows.
-	hits, _, err := s.Search(ctx, "rui", 0, 10)
+	hits, _, err := s.Search(ctx, "andre", 0, 10)
 	if err != nil || len(hits) != 2 {
 		t.Fatalf("hits = %+v, %v", hits, err)
 	}
 	if h := hits[0]; h.SectionTitle != "Desportivos" || h.Type != "article" || h.Source != "Record" || h.InComments ||
-		text(h.Title) != "[Rui] Costa reeleito nas eleições do Benfica" || len(h.Excerpt) != 0 {
+		text(h.Title) != "[André] Villas-Boas reeleito nas eleições do Porto" || len(h.Excerpt) != 0 {
 		t.Errorf("the article = %+v: title %q", h, text(h.Title))
 	}
-	if h := hits[1]; h.Source != "r/benfica" || !h.InComments || text(h.Excerpt) != "u/rita: Ganha o [Rui] Costa u/[rui]: Concordo" {
+	if h := hits[1]; h.Source != "r/fcporto" || !h.InComments || text(h.Excerpt) != "u/rita: Ganha o [André] Villas-Boas u/[andre]: Concordo" {
 		t.Errorf("the thread = %+v: excerpt %q", h, text(h.Excerpt))
 	}
 	hits, _, _ = s.Search(ctx, "votos", 0, 10)
-	if len(hits) != 1 || text(hits[0].Excerpt) != "O presidente venceu com 62% dos [votos]. A votação decorreu no Estádio da Luz. Futebol Ana Silva" {
+	if len(hits) != 1 || text(hits[0].Excerpt) != "O presidente venceu com 62% dos [votos]. A votação decorreu no Estádio do Dragão. Futebol Ana Silva" {
 		t.Errorf("an excerpt of the text = %q", text(hits[0].Excerpt))
 	}
 	// A post found by its source shows its text's start.
@@ -129,7 +129,7 @@ func TestSearch(t *testing.T) {
 	}
 
 	// Pages of results.
-	hits, total, err := s.Search(ctx, "benfica", 1, 1)
+	hits, total, err := s.Search(ctx, "porto", 1, 1)
 	if err != nil || total != 3 || len(hits) != 1 || hits[0].Key != "reddit" {
 		t.Errorf("the second of three = %+v, %d, %v", hits, total, err)
 	}
@@ -139,7 +139,7 @@ func TestSearch(t *testing.T) {
 	if err := s.PutSection(ctx, withItems("2026-12-02", "desportivos", "Desportivos", 10, budget)); err != nil {
 		t.Fatal(err)
 	}
-	if got := found(t, s, "benfica"); !slices.Equal(got, []string{"2026-12-02 reddit 0", "2026-12-02 x 0"}) {
+	if got := found(t, s, "porto"); !slices.Equal(got, []string{"2026-12-02 reddit 0", "2026-12-02 x 0"}) {
 		t.Errorf("after replacing desportivos: %q", got)
 	}
 	if got := found(t, s, "orcamento"); !slices.Equal(got, []string{"2026-12-02 desportivos 0", "2026-12-01 jornal 0"}) {
@@ -151,7 +151,7 @@ func TestSearch(t *testing.T) {
 	if _, err := s.DeleteBefore(ctx, "2026-12-02"); err != nil {
 		t.Fatal(err)
 	}
-	if got := found(t, s, "orcamento benfica"); got != nil {
+	if got := found(t, s, "orcamento porto"); got != nil {
 		t.Errorf("after deleting: %q", got)
 	}
 	var n int

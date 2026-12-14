@@ -207,7 +207,7 @@ function SectionTabs({ digest }: { digest: Digest }) {
         </div>
       )}
       {digest.sections.map(
-        (s) => (s.key === shown || opened.has(s.key)) && <SectionView key={s.key} section={s} tabbed={tabbed} hidden={s.key !== shown} found={found} />,
+        (s) => (s.key === shown || opened.has(s.key)) && <SectionView key={s.key} section={s} date={digest.date} tabbed={tabbed} hidden={s.key !== shown} found={found} />,
       )}
       {next && (
         <button type="button" className="btn section-next" onClick={() => open(next.key, true)}>

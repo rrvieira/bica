@@ -303,7 +303,7 @@
           "Digests"
         ],
         "summary": "Search the days kept",
-        "description": "Looks for words in every item of the days kept, today's included: articles' titles, leads, kickers, bodies and authors; posts' text on X, and the post quoted; Instagram's captions and places; Reddit's titles, text, flairs and comments; and where each is from: the paper, the account, the subreddit. Front pages and stories, which have no text, aren't searched.\n\nCase and accents don't count: `eleicoes` finds \"Eleições\". Each word is found as a word or a word's start (`benfic` finds \"Benfica\"), and every one must be in the item; words in double quotes are a phrase, found as written.",
+        "description": "Looks for words in every item of the days kept, today's included: articles' titles, leads, kickers, bodies and authors; posts' text on X, and the post quoted; Instagram's captions and places; Reddit's titles, text, flairs and comments; games' teams, stages and scorers; and where each is from: the paper, the account, the subreddit, the competition. Front pages and stories, which have no text, aren't searched.\n\nCase and accents don't count: `eleicoes` finds \"Eleições\". Each word is found as a word or a word's start (`ribeir` finds \"Ribeira\"), and every one must be in the item; words in double quotes are a phrase, found as written.",
         "parameters": [
           {
             "name": "q",
@@ -314,8 +314,8 @@
               "type": "string",
               "maxLength": 200,
               "examples": [
-                "eleicoes benfica",
-                "\"rui costa\" reeleito"
+                "eleicoes porto",
+                "\"villas-boas\" reeleito"
               ]
             }
           },
@@ -614,7 +614,7 @@
             "items": {
               "$ref": "#/components/schemas/Item"
             },
-            "description": "The items, in the order they show, possibly none. Consecutive covers show as a row of front pages, and consecutive instagram_stories as Instagram's row of stories."
+            "description": "The items, in the order they show, possibly none. Consecutive covers show as a row of front pages, consecutive instagram_stories as Instagram's row of stories, and consecutive matches as one panel of games."
           }
         }
       },
@@ -638,6 +638,9 @@
           },
           {
             "$ref": "#/components/schemas/InstagramStories"
+          },
+          {
+            "$ref": "#/components/schemas/Match"
           }
         ],
         "discriminator": {
@@ -648,7 +651,8 @@
             "reddit_post": "#/components/schemas/RedditPost",
             "tweet": "#/components/schemas/Tweet",
             "instagram_post": "#/components/schemas/InstagramPost",
-            "instagram_stories": "#/components/schemas/InstagramStories"
+            "instagram_stories": "#/components/schemas/InstagramStories",
+            "match": "#/components/schemas/Match"
           }
         }
       },
@@ -1073,6 +1077,230 @@
           }
         }
       },
+      "Match": {
+        "type": "object",
+        "description": "A football game: one to come, with its kick-off, channels, odds and the teams' places and form, or one played, with its score and scorers. Consecutive matches show as one panel: those to come under Today, then those played under Results, each grouped by competition and stage in the order sent. Its row opens its url.",
+        "required": [
+          "type",
+          "status",
+          "kickoff",
+          "competition",
+          "home",
+          "away"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "match"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "finished",
+              "postponed",
+              "cancelled"
+            ],
+            "description": "To come (`scheduled`), played (`finished`), or not to be played when planned. Only a finished game has scores, goals, penalties, an aggregate and extra time, and it needs both scores."
+          },
+          "kickoff": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it starts, or started. Shown as the time of day, with the weekday when not of the digest's day."
+          },
+          "competition": {
+            "$ref": "#/components/schemas/Competition"
+          },
+          "home": {
+            "$ref": "#/components/schemas/MatchSide",
+            "description": "The home team, shown first."
+          },
+          "away": {
+            "$ref": "#/components/schemas/MatchSide",
+            "description": "The away team."
+          },
+          "extraTime": {
+            "type": "boolean",
+            "default": false,
+            "description": "It went to extra time."
+          },
+          "tv": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "description": "The channels showing it, e.g. \"SportTV 1\"."
+          },
+          "odds": {
+            "$ref": "#/components/schemas/Odds"
+          },
+          "url": {
+            "$ref": "#/components/schemas/WebURL",
+            "description": "The game's page."
+          }
+        }
+      },
+      "Competition": {
+        "type": "object",
+        "description": "What a game is of.",
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "The competition, e.g. \"Liga Portugal\", \"UEFA Champions League\"."
+          },
+          "stage": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Its round or stage, e.g. \"Jornada 14\", \"Fase de Liga · Jornada 7\", \"Oitavos-de-Final · 2.ª mão\"."
+          }
+        }
+      },
+      "MatchSide": {
+        "type": "object",
+        "description": "A team in a game.",
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "e.g. \"FC Porto\"."
+          },
+          "crest": {
+            "$ref": "#/components/schemas/FileURL",
+            "description": "Its crest, an image shown small: one with a transparent background suits the light page and the dark."
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Its place in the competition's table (a league's, a league phase's, a group's), for a game to come. Left out where there is none: a knockout round, a friendly."
+          },
+          "form": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "enum": [
+                "win",
+                "draw",
+                "loss"
+              ]
+            },
+            "description": "Its latest results, oldest first. The page shows the last five, the latest on the right."
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Its goals in a finished game, extra time's included, a shoot-out's not.",
+            "x-go-type-skip-optional-pointer": false
+          },
+          "penalties": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Its penalties scored in a shoot-out: given for both teams, or neither.",
+            "x-go-type-skip-optional-pointer": false
+          },
+          "aggregate": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Its goals over both legs of a tie, on the second leg: given for both teams, or neither.",
+            "x-go-type-skip-optional-pointer": false
+          },
+          "goals": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "$ref": "#/components/schemas/Goal"
+            },
+            "description": "The goals it was given, in the order scored. An own goal is listed under the team it counted for."
+          }
+        }
+      },
+      "Goal": {
+        "type": "object",
+        "description": "A goal, shown as \"Samu 85’\", a player's goals together: \"Victor Froholdt 39’, 48’\".",
+        "required": [
+          "player",
+          "minute"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "player": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Who scored it; for an own goal, the player of the other team."
+          },
+          "minute": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 130,
+            "description": "The minute: 45 for 45+2’."
+          },
+          "addedTime": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30,
+            "description": "How far into added time: 2 for 45+2’."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "goal",
+              "penalty",
+              "ownGoal"
+            ],
+            "default": "goal",
+            "description": "A penalty is marked \"(pen)\", an own goal \"(og)\"."
+          }
+        }
+      },
+      "Odds": {
+        "type": "object",
+        "description": "A bookmaker's decimal odds on the result after 90 minutes.",
+        "required": [
+          "home",
+          "draw",
+          "away"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "home": {
+            "type": "number",
+            "format": "double",
+            "exclusiveMinimum": 1,
+            "description": "On the home team winning, e.g. 1.44."
+          },
+          "draw": {
+            "type": "number",
+            "format": "double",
+            "exclusiveMinimum": 1,
+            "description": "On a draw."
+          },
+          "away": {
+            "type": "number",
+            "format": "double",
+            "exclusiveMinimum": 1,
+            "description": "On the away team winning."
+          },
+          "bookmaker": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Whose odds they are, e.g. \"Betano\"."
+          }
+        }
+      },
       "Account": {
         "type": "object",
         "description": "Who posted on X or Instagram.",
@@ -1382,21 +1610,22 @@
               "article",
               "reddit_post",
               "tweet",
-              "instagram_post"
+              "instagram_post",
+              "match"
             ]
           },
           "source": {
             "type": "string",
-            "description": "Where it is from: the paper, `@account` or `r/subreddit`.",
+            "description": "Where it is from: the paper, `@account`, `r/subreddit`, or a game's competition.",
             "examples": [
               "Record",
               "@TrollFootball",
-              "r/benfica"
+              "r/fcporto"
             ]
           },
           "title": {
             "$ref": "#/components/schemas/Excerpt",
-            "description": "An article's or a Reddit post's title, whole, with the words found marked; empty for the others."
+            "description": "An article's, a Reddit post's or a game's title, whole, with the words found marked; empty for the others. A game's is its teams, with the score once played: \"FC Ribeira 2–0 Atlético da Serra\"."
           },
           "excerpt": {
             "$ref": "#/components/schemas/Excerpt",

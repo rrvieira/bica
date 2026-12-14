@@ -28,7 +28,7 @@ var pngPath = regexp.MustCompile(`^/([a-z]+)/(\d+)\.png$`)
 // sizes are those of the images of each kind, as the sample's.
 var sizes = map[string][2]int{
 	"cover": {60, 80}, "photo": {120, 68}, "square": {50, 50}, "portrait": {40, 50},
-	"story": {27, 48}, "avatar": {20, 20}, "icon": {16, 16}, "card": {120, 63},
+	"story": {27, 48}, "avatar": {20, 20}, "icon": {16, 16}, "card": {120, 63}, "crest": {20, 20},
 }
 
 func (f *fakeCDN) RoundTrip(r *http.Request) (*http.Response, error) {

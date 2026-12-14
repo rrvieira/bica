@@ -1,14 +1,15 @@
-import type { Article, Cover, InstagramPost, InstagramStories, Item, RedditPost, Section, Tweet } from '../api'
+import type { Article, Cover, InstagramPost, InstagramStories, Item, Match, RedditPost, Section, Tweet } from '../api'
 import { formatTime } from '../format'
 import { itemId, type Found } from '../items'
+import { Games } from './Games'
 import { InstagramPostCard, StoriesTray } from './Instagram'
 import { ArticleCard, Covers } from './News'
 import { RedditPostCard } from './Reddit'
 import { TweetCard } from './X'
 
 /** Consecutive items of a type, which show together: covers in a row,
- *  stories in a tray, tweets in a feed. Start is the first's place among
- *  the section's items. */
+ *  stories in a tray, games in a panel, tweets in a feed. Start is the
+ *  first's place among the section's items. */
 type Group = { start: number } & (
   | { type: 'article'; items: Article[] }
   | { type: 'cover'; items: Cover[] }
@@ -16,6 +17,7 @@ type Group = { start: number } & (
   | { type: 'tweet'; items: Tweet[] }
   | { type: 'instagram_post'; items: InstagramPost[] }
   | { type: 'instagram_stories'; items: InstagramStories[] }
+  | { type: 'match'; items: Match[] }
 )
 
 function groupItems(items: Item[]): Group[] {
@@ -28,7 +30,16 @@ function groupItems(items: Item[]): Group[] {
   return groups
 }
 
-function GroupView({ group, first, sectionKey, found }: { group: Group; first: boolean; sectionKey: string; found?: Found }) {
+interface GroupProps {
+  group: Group
+  first: boolean
+  sectionKey: string
+  /** The digest's day. */
+  date: string
+  found?: Found
+}
+
+function GroupView({ group, first, sectionKey, date, found }: GroupProps) {
   const id = (i: number) => itemId(sectionKey, group.start + i)
   const isFound = (i: number) => found?.id === id(i)
   switch (group.type) {
@@ -36,6 +47,8 @@ function GroupView({ group, first, sectionKey, found }: { group: Group; first: b
       return <Covers covers={group.items} />
     case 'instagram_stories':
       return <StoriesTray accounts={group.items} />
+    case 'match':
+      return <Games games={group.items.map((game, i) => ({ game, id: id(i) }))} date={date} found={found?.id} />
     case 'article':
       return (
         <div className="news-list">
@@ -73,6 +86,8 @@ function GroupView({ group, first, sectionKey, found }: { group: Group; first: b
 
 interface SectionProps {
   section: Section
+  /** The digest's day. */
+  date: string
   /** Under its tab, which names it; otherwise, under its title. */
   tabbed: boolean
   hidden?: boolean
@@ -81,7 +96,7 @@ interface SectionProps {
 }
 
 /** A section of the digest: when it arrived, and its items. */
-export function SectionView({ section, tabbed, hidden, found }: SectionProps) {
+export function SectionView({ section, date, tabbed, hidden, found }: SectionProps) {
   const groups = groupItems(section.items)
   // The first articles lead with their image, unless covers came first.
   const firstArticles = groups.findIndex((g) => g.type === 'article')
@@ -101,7 +116,7 @@ export function SectionView({ section, tabbed, hidden, found }: SectionProps) {
       {section.summary && <p className="section-summary">{section.summary}</p>}
       {groups.length === 0 && <p className="section-empty">Nothing today.</p>}
       {groups.map((g, i) => (
-        <GroupView key={i} group={g} first={i === firstArticles} sectionKey={section.key} found={found} />
+        <GroupView key={i} group={g} first={i === firstArticles} sectionKey={section.key} date={date} found={found} />
       ))}
     </section>
   )

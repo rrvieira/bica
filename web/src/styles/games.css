@@ -1,0 +1,360 @@
+/* Games: one panel, as a sports app lists them, in the page's colours.
+   Stacked on a phone; from 600 px wide, when and status in a column on the
+   left, the odds on the right and who scored beside the score. */
+
+.games {
+  --game-strip: #f6f8fb;
+  --game-win: #23804f;
+  --game-draw: #6b7785;
+  --game-loss: #c2302f;
+  --game-form-text: #ffffff;
+  --game-off: #c2302f;
+
+  margin: 0 0 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* The letters of the form are dark on the dark page's lighter colours, for
+   their contrast. */
+@media (prefers-color-scheme: dark) {
+  .games {
+    --game-strip: #12171d;
+    --game-win: #4cc285;
+    --game-draw: #8c99a8;
+    --game-loss: #ff6b6a;
+    --game-form-text: #0c1a2e;
+    --game-off: #ff6b6a;
+  }
+}
+
+.games-block + .games-block {
+  border-top: 1px solid var(--border);
+}
+
+.games-title {
+  margin: 0;
+  padding: 12px 14px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.games-competition-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 6px;
+  margin: 0;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  background: var(--game-strip);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.games-stage {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.game {
+  display: block;
+  padding: 10px 14px 12px;
+  color: inherit;
+}
+
+.game + .game {
+  border-top: 1px solid var(--border);
+}
+
+a.game:hover {
+  background: var(--surface-hover);
+}
+
+.game-crest {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.game-crest-none {
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+}
+
+.game-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 15px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* A game to come. */
+
+.game-fixture {
+  display: grid;
+  grid-template-areas: 'when' 'teams' 'odds';
+}
+
+.game-when {
+  grid-area: when;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.game-time,
+.game-off {
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.game-off {
+  color: var(--game-off);
+}
+
+.game-tv {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.game-teams {
+  grid-area: teams;
+  min-width: 0;
+}
+
+.game-team {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: 8px;
+  height: 30px;
+}
+
+.game-position {
+  min-width: 2.6em;
+  font-size: 12.5px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+/* Five results' room, right-aligned and in the last column, with a place
+   or without: the latest are on the right, and every game's line up. */
+.game-form {
+  grid-column: 4;
+  display: flex;
+  justify-content: flex-end;
+  gap: 3px;
+  width: 92px;
+  margin-left: 6px;
+}
+
+.game-form > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--game-form-text);
+  border-radius: 3px;
+}
+
+.game-form-win {
+  background: var(--game-win);
+}
+
+.game-form-draw {
+  background: var(--game-draw);
+}
+
+.game-form-loss {
+  background: var(--game-loss);
+}
+
+.game-odds {
+  grid-area: odds;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.game-prices {
+  display: flex;
+  gap: 6px;
+}
+
+.game-price {
+  display: inline-flex;
+  gap: 6px;
+  padding: 3px 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border-radius: 6px;
+}
+
+.game-price > span {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.game-bookmaker {
+  margin-left: auto;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* A game played. */
+
+.game-status {
+  display: none;
+}
+
+.game-side {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  grid-template-rows: 30px auto;
+  grid-template-areas: 'crest name score' '. scorers .';
+  align-items: center;
+  column-gap: 8px;
+}
+
+.game-side .game-crest {
+  grid-area: crest;
+}
+
+.game-side .game-name {
+  grid-area: name;
+}
+
+.game-score {
+  grid-area: score;
+  min-width: 20px;
+  font-size: 16px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.game-side.won .game-name,
+.game-side.won .game-score {
+  font-weight: 700;
+}
+
+.game-side.lost .game-score {
+  color: var(--muted);
+}
+
+.game-scorers {
+  grid-area: scorers;
+  margin: -4px 0 4px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.game-note {
+  margin: 4px 0 0 30px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+@media (min-width: 600px) {
+  /* The odds' column is there without odds too, for every game's form to
+     line up. */
+  .game-fixture {
+    grid-template-columns: 64px minmax(0, 1fr) minmax(190px, auto);
+    grid-template-areas: 'when teams odds';
+    align-items: center;
+    column-gap: 14px;
+  }
+
+  .game-when {
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: start;
+    gap: 2px;
+    margin: 4px 0 0;
+  }
+
+  .game-time,
+  .game-off,
+  .game-tv {
+    line-height: 1.3;
+  }
+
+  .game-off {
+    font-size: 12.5px;
+  }
+
+  .game-odds {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    margin: 0;
+  }
+
+  .game-price {
+    padding: 3px 8px;
+  }
+
+  .game-bookmaker {
+    margin-left: 0;
+  }
+
+  .game-result {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    column-gap: 14px;
+  }
+
+  .game-status {
+    display: block;
+    padding-top: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--muted);
+  }
+
+  .game-side {
+    grid-template-columns: 22px 150px 22px minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas: 'crest name score scorers';
+    align-items: start;
+    padding: 4px 0;
+  }
+
+  .game-side .game-name,
+  .game-score {
+    line-height: 22px;
+  }
+
+  .game-scorers {
+    margin: 0;
+    padding: 3px 0 0 10px;
+    line-height: 17px;
+  }
+
+  .game-note {
+    margin-top: 2px;
+  }
+}

@@ -8,6 +8,76 @@
     { "type": "cover", "source": "Bola Diária", "image": { "url": "sample:cover/3" } },
     { "type": "cover", "source": "Jornal do Golo", "image": { "url": "sample:cover/4" } },
     {
+      "type": "match", "status": "scheduled", "kickoff": "2026-12-02T19:00:00Z",
+      "competition": { "name": "Taça de Portugal", "stage": "Oitavos-de-Final" },
+      "home": { "name": "Vale do Sousa", "crest": "sample:crest/1", "form": ["win", "win", "draw", "loss", "win"] },
+      "away": { "name": "Académico do Norte", "crest": "sample:crest/2", "form": ["draw", "win", "win", "loss", "loss"] },
+      "tv": ["SportTV 1"], "odds": { "home": 2.1, "draw": 3.3, "away": 3.4, "bookmaker": "Betano" },
+      "url": "https://example.com/jogos/vale-do-sousa-academico-do-norte"
+    },
+    {
+      "type": "match", "status": "scheduled", "kickoff": "2026-12-02T20:00:00Z",
+      "competition": { "name": "Liga dos Campeões", "stage": "Fase de Liga · Jornada 6" },
+      "home": { "name": "União da Foz", "crest": "sample:crest/3", "position": 9, "form": ["win", "loss", "win", "win", "draw"] },
+      "away": { "name": "Olympique du Lys", "crest": "sample:crest/4", "position": 14, "form": ["loss", "draw", "win", "loss", "win"] },
+      "tv": ["SportTV 2"], "odds": { "home": 1.85, "draw": 3.6, "away": 4.2, "bookmaker": "Betano" },
+      "url": "https://example.com/jogos/uniao-da-foz-olympique-du-lys"
+    },
+    {
+      "type": "match", "status": "scheduled", "kickoff": "2026-12-03T00:30:00Z",
+      "competition": { "name": "Particular" },
+      "home": { "name": "Japão", "crest": "sample:crest/5", "form": ["win", "win", "draw"] },
+      "away": { "name": "Portugal", "crest": "sample:crest/6", "form": ["win", "draw", "win", "win", "win"] },
+      "tv": ["Canal 11"]
+    },
+    {
+      "type": "match", "status": "postponed", "kickoff": "2026-12-02T18:00:00Z",
+      "competition": { "name": "Liga Portugal", "stage": "Jornada 13" },
+      "home": { "name": "Desportivo do Vale", "crest": "sample:crest/7" },
+      "away": { "name": "Marítimo do Sul", "crest": "sample:crest/8" }
+    },
+    {
+      "type": "match", "status": "finished", "kickoff": "2026-12-01T20:15:00Z",
+      "competition": { "name": "Liga Portugal", "stage": "Jornada 13" },
+      "home": {
+        "name": "FC Ribeira", "crest": "sample:crest/9", "score": 2,
+        "goals": [{ "player": "Tiago Moura", "minute": 61 }, { "player": "André Pires", "minute": 84, "kind": "penalty" }]
+      },
+      "away": { "name": "Atlético da Serra", "crest": "sample:crest/10", "score": 0 },
+      "url": "https://example.com/jogos/ribeira-serra"
+    },
+    {
+      "type": "match", "status": "finished", "kickoff": "2026-12-01T17:30:00Z",
+      "competition": { "name": "Serie A", "stage": "Jornada 14" },
+      "home": { "name": "Atletico Lagunare", "crest": "sample:crest/11", "score": 0 },
+      "away": { "name": "Virtus Collina", "crest": "sample:crest/12", "score": 0 }
+    },
+    {
+      "type": "match", "status": "finished", "kickoff": "2026-12-01T19:45:00Z", "extraTime": true,
+      "competition": { "name": "EFL Cup", "stage": "Quartos-de-Final" },
+      "home": {
+        "name": "Northbridge Town", "crest": "sample:crest/13", "score": 1, "penalties": 4,
+        "goals": [{ "player": "Sam Hartley", "minute": 71 }]
+      },
+      "away": {
+        "name": "Kingsford United", "crest": "sample:crest/14", "score": 1, "penalties": 3,
+        "goals": [{ "player": "Tom Reyes", "minute": 88, "kind": "ownGoal" }]
+      }
+    },
+    {
+      "type": "match", "status": "finished", "kickoff": "2026-12-01T20:00:00Z",
+      "competition": { "name": "Liga Europa", "stage": "Play-off · 2.ª mão" },
+      "home": {
+        "name": "Real Castellana", "crest": "sample:crest/15", "score": 3, "aggregate": 4,
+        "goals": [
+          { "player": "Iker Ruiz", "minute": 12, "kind": "penalty" },
+          { "player": "Iker Ruiz", "minute": 64 },
+          { "player": "Marco Sena", "minute": 90, "addedTime": 3 }
+        ]
+      },
+      "away": { "name": "FC Rheinstadt", "crest": "sample:crest/16", "score": 1, "aggregate": 3, "goals": [{ "player": "Hugo Lambert", "minute": 40 }] }
+    },
+    {
       "type": "article",
       "kicker": "FC Ribeira",
       "title": "Ribeira vence em casa e isola-se na liderança à 13.ª jornada",

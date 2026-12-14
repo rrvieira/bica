@@ -22,6 +22,7 @@ var Types = []string{
 	string(api.TweetTypeTweet),
 	string(api.InstagramPostTypeInstagramPost),
 	string(api.InstagramStoriesTypeInstagramStories),
+	string(api.MatchTypeMatch),
 }
 
 // LocalPrefix starts the URL of a file Bica keeps, which its name follows:
@@ -70,7 +71,7 @@ type Section struct {
 	Order   int
 	Summary string
 	// Items are pointers to api.Article, api.Cover, api.RedditPost,
-	// api.Tweet, api.InstagramPost and api.InstagramStories.
+	// api.Tweet, api.InstagramPost, api.InstagramStories and api.Match.
 	Items []any
 }
 

@@ -34,7 +34,7 @@ const sampleDay = "2026-12-02"
 
 var (
 	sampleURL  = regexp.MustCompile(`"sample:([a-z]+)/(\d+)"`)
-	sampleTime = regexp.MustCompile(`"(createdAt|publishedAt)": "([^"]+)"`)
+	sampleTime = regexp.MustCompile(`"(createdAt|publishedAt|kickoff)": "([^"]+)"`)
 )
 
 func main() {
@@ -91,11 +91,11 @@ func fill(ctx context.Context, base, date string) error {
 	fmt.Printf("Uploading %d images to %s\n", len(images), base)
 	for _, name := range slices.Sorted(maps.Keys(images)) {
 		m := sampleURL.FindStringSubmatch(name)
-		img, err := draw(m[1], m[2])
+		img, contentType, err := draw(m[1], m[2])
 		if err != nil {
 			return err
 		}
-		resp, err := c.UploadMediaWithBodyWithResponse(ctx, "image/jpeg", bytes.NewReader(img))
+		resp, err := c.UploadMediaWithBodyWithResponse(ctx, contentType, bytes.NewReader(img))
 		if err != nil {
 			return fmt.Errorf("uploading %s: %w", name, err)
 		}

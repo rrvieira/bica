@@ -307,6 +307,16 @@ func TestEndToEnd(t *testing.T) {
 	if !strings.Contains(bad.Problems["items[0].image.url"], "POST /api/media") {
 		t.Errorf("a file not uploaded = %v", bad.Problems)
 	}
+	var noScore problemsResult
+	a.call("PUT", "/api/digests/today/sections/odd", map[string]any{
+		"title": "Odd", "items": []any{map[string]any{
+			"type": "match", "status": "finished", "kickoff": "2026-12-01T20:00:00Z", "competition": map[string]any{"name": "Liga"},
+			"home": map[string]any{"name": "A", "score": 1}, "away": map[string]any{"name": "B"},
+		}},
+	}, http.StatusUnprocessableEntity, &noScore)
+	if noScore.Problems["items[0].away.score"] == "" || len(noScore.Problems) != 1 {
+		t.Errorf("a finished game without a score = %v", noScore.Problems)
+	}
 	a.call("PUT", "/api/digests/today/sections/Odd", map[string]any{"title": "Odd", "items": []any{}}, http.StatusUnprocessableEntity, &bad)
 	a.call("PUT", "/api/digests/today/sections/odd", map[string]any{"title": "Odd", "items": []any{}, "colour": "red"}, http.StatusBadRequest, nil)
 	a.send("PUT", "/api/digests/today/sections/odd", "text/plain", []byte(`{"title": "Odd", "items": []}`), http.StatusUnsupportedMediaType, nil)
@@ -369,6 +379,18 @@ func TestEndToEnd(t *testing.T) {
 	a.call("GET", "/api/search?q=orcamento+municipio&offset=2&limit=1", nil, http.StatusOK, &found)
 	if found.Total != 3 || len(found.Results) != 1 || found.Results[0].Date != "2026-11-30" {
 		t.Errorf("the second page = %+v", found)
+	}
+	// A game, by a scorer: its title is its teams and score.
+	a.call("GET", "/api/search?q=moura", nil, http.StatusOK, &found)
+	if found.Total != 1 || found.Results[0].Section != "desportivos" || found.Results[0].Item != 8 || found.Results[0].Type != "match" {
+		t.Fatalf("a game found = %+v", found)
+	}
+	var title strings.Builder
+	for _, f := range found.Results[0].Title {
+		title.WriteString(f.Text)
+	}
+	if title.String() != "FC Ribeira 2–0 Atlético da Serra" {
+		t.Errorf("a game's title = %q", title.String())
 	}
 	a.call("GET", "/api/search?q=+%22+", nil, http.StatusBadRequest, nil)
 	a.call("GET", "/api/search", nil, http.StatusBadRequest, nil)

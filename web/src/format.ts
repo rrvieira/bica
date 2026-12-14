@@ -31,6 +31,39 @@ export const formatMonth = (date: string) => monthYear.format(day(date))
 /** "06:42". */
 export const formatTime = (iso: string) => timeOfDay.format(new Date(iso))
 
+const localWeekday = new Intl.DateTimeFormat('en-GB', { weekday: 'short' })
+
+/** The day YYYY-MM-DD a time is, where the page is read. */
+function localDay(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** A game's kick-off: "20:15", or "Thu 00:30" when not on the digest's day,
+ *  YYYY-MM-DD. */
+export function formatKickoff(iso: string, date: string): string {
+  const d = new Date(iso)
+  return localDay(d) === date ? formatTime(iso) : `${localWeekday.format(d)} ${formatTime(iso)}`
+}
+
+/** A player's goals together, in the order scored: "Victor Froholdt 39’,
+ *  48’ (pen) · Samu 90+2’". */
+export function formatGoals(goals: { player: string; minute: number; addedTime?: number; kind?: 'goal' | 'penalty' | 'ownGoal' }[]): string {
+  const byPlayer = new Map<string, string[]>()
+  for (const g of goals) {
+    const mark = g.kind === 'penalty' ? ' (pen)' : g.kind === 'ownGoal' ? ' (og)' : ''
+    const minute = `${g.minute}${g.addedTime ? `+${g.addedTime}` : ''}’${mark}`
+    byPlayer.set(g.player, [...(byPlayer.get(g.player) ?? []), minute])
+  }
+  return [...byPlayer].map(([player, minutes]) => `${player} ${minutes.join(', ')}`).join(' · ')
+}
+
+/** "1st", "2nd", "11th", "23rd". */
+export function ordinal(n: number): string {
+  const teen = n % 100 >= 11 && n % 100 <= 13
+  const suffix = teen ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')
+  return `${n}${suffix}`
+}
+
 /** "2 Dec", or "2 Dec 2025" when not this year. */
 function formatDate(date: Date): string {
   return (date.getFullYear() === new Date().getFullYear() ? dayMonth : dayMonthYear).format(date)

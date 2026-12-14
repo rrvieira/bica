@@ -31,7 +31,10 @@ export type Item =
     } & InstagramPost)
   | ({
       type: "instagram_stories";
-    } & InstagramStories);
+    } & InstagramStories)
+  | ({
+      type: "match";
+    } & Match);
 
 /** A section, as populators send it. */
 export interface SectionInput {
@@ -51,7 +54,7 @@ export interface SectionInput {
    */
   summary?: string;
   /**
-   * The items, in the order they show, possibly none. Consecutive covers show as a row of front pages, and consecutive instagram_stories as Instagram's row of stories.
+   * The items, in the order they show, possibly none. Consecutive covers show as a row of front pages, consecutive instagram_stories as Instagram's row of stories, and consecutive matches as one panel of games.
    * @maxItems 300
    */
   items: Item[];
@@ -291,6 +294,146 @@ export interface Story {
   createdAt?: string;
 }
 
+/** A football game: one to come, with its kick-off, channels, odds and the teams' places and form, or one played, with its score and scorers. Consecutive matches show as one panel: those to come under Today, then those played under Results, each grouped by competition and stage in the order sent. Its row opens its url. */
+export interface Match {
+  type: "match";
+  /** To come (`scheduled`), played (`finished`), or not to be played when planned. Only a finished game has scores, goals, penalties, an aggregate and extra time, and it needs both scores. */
+  status: "scheduled" | "finished" | "postponed" | "cancelled";
+  /**
+   * When it starts, or started. Shown as the time of day, with the weekday when not of the digest's day.
+   * @format date-time
+   */
+  kickoff: string;
+  /** What a game is of. */
+  competition: Competition;
+  /** The home team, shown first. */
+  home: MatchSide;
+  /** The away team. */
+  away: MatchSide;
+  /**
+   * It went to extra time.
+   * @default false
+   */
+  extraTime?: boolean;
+  /**
+   * The channels showing it, e.g. "SportTV 1".
+   * @maxItems 5
+   */
+  tv?: string[];
+  /** A bookmaker's decimal odds on the result after 90 minutes. */
+  odds?: Odds;
+  /** The game's page. */
+  url?: WebURL;
+}
+
+/** What a game is of. */
+export interface Competition {
+  /**
+   * The competition, e.g. "Liga Portugal", "UEFA Champions League".
+   * @maxLength 100
+   */
+  name: string;
+  /**
+   * Its round or stage, e.g. "Jornada 14", "Fase de Liga · Jornada 7", "Oitavos-de-Final · 2.ª mão".
+   * @maxLength 100
+   */
+  stage?: string;
+}
+
+/** A team in a game. */
+export interface MatchSide {
+  /**
+   * e.g. "FC Porto".
+   * @maxLength 100
+   */
+  name: string;
+  /** Its crest, an image shown small: one with a transparent background suits the light page and the dark. */
+  crest?: FileURL;
+  /**
+   * Its place in the competition's table (a league's, a league phase's, a group's), for a game to come. Left out where there is none: a knockout round, a friendly.
+   * @min 1
+   */
+  position?: number;
+  /**
+   * Its latest results, oldest first. The page shows the last five, the latest on the right.
+   * @maxItems 10
+   */
+  form?: ("win" | "draw" | "loss")[];
+  /**
+   * Its goals in a finished game, extra time's included, a shoot-out's not.
+   * @min 0
+   */
+  score?: number;
+  /**
+   * Its penalties scored in a shoot-out: given for both teams, or neither.
+   * @min 0
+   */
+  penalties?: number;
+  /**
+   * Its goals over both legs of a tie, on the second leg: given for both teams, or neither.
+   * @min 0
+   */
+  aggregate?: number;
+  /**
+   * The goals it was given, in the order scored. An own goal is listed under the team it counted for.
+   * @maxItems 30
+   */
+  goals?: Goal[];
+}
+
+/** A goal, shown as "Samu 85’", a player's goals together: "Victor Froholdt 39’, 48’". */
+export interface Goal {
+  /**
+   * Who scored it; for an own goal, the player of the other team.
+   * @maxLength 100
+   */
+  player: string;
+  /**
+   * The minute: 45 for 45+2’.
+   * @min 1
+   * @max 130
+   */
+  minute: number;
+  /**
+   * How far into added time: 2 for 45+2’.
+   * @min 0
+   * @max 30
+   */
+  addedTime?: number;
+  /**
+   * A penalty is marked "(pen)", an own goal "(og)".
+   * @default "goal"
+   */
+  kind?: "goal" | "penalty" | "ownGoal";
+}
+
+/** A bookmaker's decimal odds on the result after 90 minutes. */
+export interface Odds {
+  /**
+   * On the home team winning, e.g. 1.44.
+   * @format double
+   * @exclusiveMin 1
+   */
+  home: number;
+  /**
+   * On a draw.
+   * @format double
+   * @exclusiveMin 1
+   */
+  draw: number;
+  /**
+   * On the away team winning.
+   * @format double
+   * @exclusiveMin 1
+   */
+  away: number;
+  /**
+   * Whose odds they are, e.g. "Betano".
+   * @maxLength 100
+   */
+  bookmaker?: string;
+}
+
 /** Who posted on X or Instagram. */
 export interface Account {
   /**
@@ -430,10 +573,10 @@ export interface SearchResult {
   sectionTitle: string;
   /** Its place among the section's items, from 0. */
   item: number;
-  type: "article" | "reddit_post" | "tweet" | "instagram_post";
-  /** Where it is from: the paper, `@account` or `r/subreddit`. */
+  type: "article" | "reddit_post" | "tweet" | "instagram_post" | "match";
+  /** Where it is from: the paper, `@account`, `r/subreddit`, or a game's competition. */
   source: string;
-  /** An article's or a Reddit post's title, whole, with the words found marked; empty for the others. */
+  /** An article's, a Reddit post's or a game's title, whole, with the words found marked; empty for the others. A game's is its teams, with the score once played: "FC Ribeira 2–0 Atlético da Serra". */
   title: Excerpt;
   /** Some words around those found in its text, or in its comments, or its text's start for a post found by its source; empty when only its title or source has them. */
   excerpt: Excerpt;
