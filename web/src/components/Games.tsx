@@ -86,39 +86,69 @@ function Row({ className, url, id, found, children }: { className: string; url?:
   )
 }
 
-/** A game to come: when, on which channels, the teams with their places
- *  and form, and the odds. */
+/** The game's line, as a scoreboard: the home team, what goes between them,
+ *  the away team. */
+function Line({ home, away, children }: { home: ReactNode; away: ReactNode; children: ReactNode }) {
+  return (
+    <div className="game-line">
+      {home}
+      <div className="game-centre">{children}</div>
+      {away}
+    </div>
+  )
+}
+
+/** A team, its crest towards the centre. */
+function Club({ side, home, won }: { side: MatchSide; home?: boolean; won?: boolean }) {
+  return (
+    <div className={`game-club${home ? ' game-club-home' : ''}${won ? ' won' : ''}`}>
+      {home && <span className="game-name">{side.name}</span>}
+      <Crest side={side} />
+      {!home && <span className="game-name">{side.name}</span>}
+    </div>
+  )
+}
+
+/** A game to come: when and on which channels between the teams, each
+ *  team's place and form under it, and the odds. */
 function Fixture({ game: g, date, id, found }: { game: Match; date: string; id: string; found: boolean }) {
   const off = g.status === 'postponed' ? 'Postponed' : g.status === 'cancelled' ? 'Cancelled' : undefined
-  // Both teams keep room for a place when either has one, so that their
-  // forms line up.
-  const places = g.home.position !== undefined || g.away.position !== undefined
+  const standing = [g.home, g.away].some((s) => s.position !== undefined || (s.form?.length ?? 0) > 0)
   return (
     <Row className="game-fixture" url={g.url} id={id} found={found}>
-      <div className="game-when">
+      <Line home={<Club side={g.home} home />} away={<Club side={g.away} />}>
         {off ? <span className="game-off">{off}</span> : <span className="game-time">{formatKickoff(g.kickoff, date)}</span>}
-        {!off && g.tv && g.tv.length > 0 && <span className="game-tv">{g.tv.join(' · ')}</span>}
-      </div>
-      <div className="game-teams">
-        <Team side={g.home} places={places} />
-        <Team side={g.away} places={places} />
-      </div>
-      {!off && g.odds && <GameOdds odds={g.odds} />}
+        {!off && g.tv && g.tv.length > 0 && (
+          <span className="game-sub game-tv">
+            {g.tv.map((c) => (
+              <span key={c}>{c}</span>
+            ))}
+          </span>
+        )}
+      </Line>
+      {standing && (
+        <div className="game-under">
+          <Standing side={g.home} home />
+          <Standing side={g.away} />
+        </div>
+      )}
+      {!off && g.odds && <GameOdds odds={g.odds} home={g.home.name} away={g.away.name} />}
     </Row>
   )
 }
 
-function Team({ side, places }: { side: MatchSide; places: boolean }) {
+/** A team's place and form, the form towards the centre. */
+function Standing({ side, home }: { side: MatchSide; home?: boolean }) {
+  const place = side.position !== undefined && (
+    <span className="game-position" title="Place in the table">
+      {ordinal(side.position)}
+    </span>
+  )
+  const form = side.form && side.form.length > 0 && <Form form={side.form.slice(-5)} />
   return (
-    <div className="game-team">
-      <Crest side={side} />
-      <span className="game-name">{side.name}</span>
-      {places && (
-        <span className="game-position" title={side.position ? 'Place in the table' : undefined}>
-          {side.position ? ordinal(side.position) : ''}
-        </span>
-      )}
-      {side.form && side.form.length > 0 && <Form form={side.form.slice(-5)} />}
+    <div className={`game-standing${home ? ' game-standing-home' : ''}`}>
+      {home ? place : form}
+      {home ? form : place}
     </div>
   )
 }
@@ -139,53 +169,54 @@ function Form({ form }: { form: NonNullable<MatchSide['form']> }) {
   )
 }
 
-function GameOdds({ odds }: { odds: Odds }) {
-  const prices = [
-    ['1', odds.home],
-    ['X', odds.draw],
-    ['2', odds.away],
-  ] as const
+/** The odds as one quiet line: home, draw, away. */
+function GameOdds({ odds, home, away }: { odds: Odds; home: string; away: string }) {
+  const at = odds.bookmaker ? ` at ${odds.bookmaker}` : ''
+  const price = (p: number) => <span className="game-price">{p.toFixed(2)}</span>
   return (
-    <div className="game-odds">
-      <div className="game-prices">
-        {prices.map(([label, price]) => (
-          <span key={label} className="game-price">
-            <span>{label}</span>
-            {price.toFixed(2)}
-          </span>
-        ))}
-      </div>
-      {odds.bookmaker && <span className="game-bookmaker">{odds.bookmaker}</span>}
-    </div>
+    <p className="game-odds" title={`${home} ${odds.home.toFixed(2)}, draw ${odds.draw.toFixed(2)}, ${away} ${odds.away.toFixed(2)}${at}`}>
+      Odds {price(odds.home)} · {price(odds.draw)} · {price(odds.away)}
+      {at}
+    </p>
   )
 }
 
-/** A game played: each team's score and who scored, the winner in bold. */
+/** A game played: the score between the teams, the winner in bold, and who
+ *  scored under each. */
 function Result({ game: g, id, found }: { game: Match; id: string; found: boolean }) {
   const winner = winnerOf(g)
   const pens = g.home.penalties !== undefined && g.away.penalties !== undefined
   const note = resultNote(g)
+  const home = formatGoals(g.home.goals ?? [])
+  const away = formatGoals(g.away.goals ?? [])
   return (
     <Row className="game-result" url={g.url} id={id} found={found}>
-      <span className="game-status">{pens ? 'Pens' : g.extraTime ? 'AET' : 'FT'}</span>
-      <div className="game-sides">
-        <Side side={g.home} won={winner === g.home} lost={winner === g.away} />
-        <Side side={g.away} won={winner === g.away} lost={winner === g.home} />
-        {note && <p className="game-note">{note}</p>}
-      </div>
+      <Line home={<Club side={g.home} home won={winner === g.home} />} away={<Club side={g.away} won={winner === g.away} />}>
+        <span className="game-score">
+          <span>{g.home.score}</span>
+          <span className="game-dash">–</span>
+          <span>{g.away.score}</span>
+        </span>
+        <span className="game-sub game-status">{pens ? 'Pens' : g.extraTime ? 'AET' : 'FT'}</span>
+      </Line>
+      {(home.length > 0 || away.length > 0) && (
+        <div className="game-under game-goals">
+          <Scorers lines={home} team={g.home.name} home />
+          <Scorers lines={away} team={g.away.name} />
+        </div>
+      )}
+      {note && <p className="game-note">{note}</p>}
     </Row>
   )
 }
 
-function Side({ side, won, lost }: { side: MatchSide; won: boolean; lost: boolean }) {
-  const scorers = formatGoals(side.goals ?? [])
+function Scorers({ lines, team, home }: { lines: string[]; team: string; home?: boolean }) {
   return (
-    <div className={`game-side${won ? ' won' : ''}${lost ? ' lost' : ''}`}>
-      <Crest side={side} />
-      <span className="game-name">{side.name}</span>
-      <span className="game-score">{side.score}</span>
-      {scorers && <span className="game-scorers">{scorers}</span>}
-    </div>
+    <ul className={`game-scorers${home ? ' game-scorers-home' : ''}`} aria-label={lines.length > 0 ? `${team}’s goals` : undefined}>
+      {lines.map((l) => (
+        <li key={l}>{l}</li>
+      ))}
+    </ul>
   )
 }
 

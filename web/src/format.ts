@@ -45,16 +45,18 @@ export function formatKickoff(iso: string, date: string): string {
   return localDay(d) === date ? formatTime(iso) : `${localWeekday.format(d)} ${formatTime(iso)}`
 }
 
-/** A player's goals together, in the order scored: "Victor Froholdt 39’,
- *  48’ (pen) · Samu 90+2’". */
-export function formatGoals(goals: { player: string; minute: number; addedTime?: number; kind?: 'goal' | 'penalty' | 'ownGoal' }[]): string {
+/** Each player's goals together, one player a line, in the order scored:
+ *  ["Victor Froholdt 39’, 48’ (pen)", "Samu 90+2’"]. A player's minutes are
+ *  joined by no-break spaces, so that a narrow line breaks before them, not
+ *  between them. */
+export function formatGoals(goals: { player: string; minute: number; addedTime?: number; kind?: 'goal' | 'penalty' | 'ownGoal' }[]): string[] {
   const byPlayer = new Map<string, string[]>()
   for (const g of goals) {
-    const mark = g.kind === 'penalty' ? ' (pen)' : g.kind === 'ownGoal' ? ' (og)' : ''
+    const mark = g.kind === 'penalty' ? '\u00a0(pen)' : g.kind === 'ownGoal' ? '\u00a0(og)' : ''
     const minute = `${g.minute}${g.addedTime ? `+${g.addedTime}` : ''}’${mark}`
     byPlayer.set(g.player, [...(byPlayer.get(g.player) ?? []), minute])
   }
-  return [...byPlayer].map(([player, minutes]) => `${player} ${minutes.join(', ')}`).join(' · ')
+  return [...byPlayer].map(([player, minutes]) => `${player} ${minutes.join(',\u00a0')}`)
 }
 
 /** "1st", "2nd", "11th", "23rd". */
