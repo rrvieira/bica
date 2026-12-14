@@ -257,12 +257,20 @@ a.game-centre:hover .game-time {
   background: var(--game-loss);
 }
 
+/* The draw's price on the row's centre, under the time, each team's towards
+   its side: centred whole, "Odds" pushed the prices off the time's axis. */
 .game-odds {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  column-gap: 0.35em;
   margin: 10px 0 0;
   font-size: 12px;
-  text-align: center;
   font-variant-numeric: tabular-nums;
   color: var(--muted);
+}
+
+.game-odds-home {
+  text-align: right;
 }
 
 .game-price {

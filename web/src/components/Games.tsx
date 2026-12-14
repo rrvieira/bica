@@ -178,14 +178,18 @@ function Form({ form }: { form: NonNullable<MatchSide['form']> }) {
   )
 }
 
-/** The odds as one quiet line: home, draw, away. */
+/** The odds as one quiet line: home, draw, away, the draw's under the time. */
 function GameOdds({ odds, home, away }: { odds: Odds; home: string; away: string }) {
   const at = odds.bookmaker ? ` at ${odds.bookmaker}` : ''
   const price = (p: number) => <span className="game-price">{p.toFixed(2)}</span>
   return (
     <p className="game-odds" title={`${home} ${odds.home.toFixed(2)}, draw ${odds.draw.toFixed(2)}, ${away} ${odds.away.toFixed(2)}${at}`}>
-      Odds {price(odds.home)} · {price(odds.draw)} · {price(odds.away)}
-      {at}
+      <span className="game-odds-home">Odds {price(odds.home)} ·</span>
+      {price(odds.draw)}
+      <span className="game-odds-away">
+        · {price(odds.away)}
+        {at}
+      </span>
     </p>
   )
 }
