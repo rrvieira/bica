@@ -135,8 +135,8 @@ func TestParseMatches(t *testing.T) {
 			 "tv": [" SportTV 1 "], "odds": {"home": 2.1, "draw": 3.3, "away": 3.4, "bookmaker": "Betano"}},
 			{"type": "match", "status": "finished", "kickoff": "2026-12-01T20:00:00Z", "extraTime": true,
 			 "competition": {"name": "Taça da Liga"},
-			 "home": {"name": "Northbridge", "score": 0, "penalties": 4, "aggregate": 0},
-			 "away": {"name": "Kingsford", "score": 0, "penalties": 3, "aggregate": 0,
+			 "home": {"name": "Northbridge", "score": 0, "penalties": 4, "aggregate": 0, "xg": 1.37, "xgot": 0},
+			 "away": {"name": "Kingsford", "score": 0, "penalties": 3, "aggregate": 0, "xg": 0.42, "xgot": 0.18,
 			  "goals": [{"player": " Tom Reyes ", "minute": 90, "addedTime": 3, "kind": "ownGoal"}]}}
 		]
 	}`))
@@ -149,7 +149,8 @@ func TestParseMatches(t *testing.T) {
 		t.Errorf("game to come = %+v", coming)
 	}
 	played := s.Items[1].(*api.Match)
-	if played.Home.Score == nil || *played.Home.Score != 0 || *played.Away.Penalties != 3 || played.Away.Goals[0].Player != "Tom Reyes" {
+	if played.Home.Score == nil || *played.Home.Score != 0 || *played.Away.Penalties != 3 || played.Away.Goals[0].Player != "Tom Reyes" ||
+		played.Home.Xg == nil || *played.Home.Xg != 1.37 || played.Away.Xgot == nil || *played.Away.Xgot != 0.18 {
 		t.Errorf("game played = %+v", played)
 	}
 	// A 0-0 is kept, not taken for scores left out.
@@ -157,7 +158,7 @@ func TestParseMatches(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{`"score":0`, `"aggregate":0`, `"penalties":4`, `"extraTime":true`} {
+	for _, want := range []string{`"score":0`, `"aggregate":0`, `"penalties":4`, `"extraTime":true`, `"xgot":0`, `"xg":1.37`} {
 		if !strings.Contains(string(b), want) {
 			t.Errorf("encoded game lacks %s: %s", want, b)
 		}
@@ -173,10 +174,10 @@ func TestParseMatchProblems(t *testing.T) {
 		"items": [
 			{"type": "match", "status": "live", "competition": {"name": ""}, "home": {"name": "A"}, "away": {"name": ""}},
 			{"type": "match", "status": "finished", "kickoff": "2026-12-01T20:00:00Z", "competition": {"name": "Liga"},
-			 "home": {"name": "A", "score": 1, "penalties": 4, "form": ["won"]},
-			 "away": {"name": "B", "aggregate": 2, "goals": [{"player": "", "minute": 0, "addedTime": 31, "kind": "header"}]}},
+			 "home": {"name": "A", "score": 1, "penalties": 4, "form": ["won"], "xg": -0.1, "xgot": 1.2},
+			 "away": {"name": "B", "aggregate": 2, "goals": [{"player": "", "minute": 0, "addedTime": 31, "kind": "header"}], "xg": 20.5}},
 			{"type": "match", "status": "scheduled", "kickoff": "2026-12-02T19:00:00Z", "competition": {"name": "Liga"}, "extraTime": true,
-			 "home": {"name": "A", "score": 0, "position": -1, "goals": [{"player": "P", "minute": 3}]}, "away": {"name": "B", "crest": "crest.png", "url": "team/b"},
+			 "home": {"name": "A", "score": 0, "position": -1, "goals": [{"player": "P", "minute": 3}], "xg": 0.5}, "away": {"name": "B", "crest": "crest.png", "url": "team/b", "xg": 0.3},
 			 "tv": ["", "2", "3", "4", "5", "6"], "odds": {"home": 1, "draw": 3.3, "away": 0}}
 		]
 	}`))
@@ -197,10 +198,15 @@ func TestParseMatchProblems(t *testing.T) {
 		"items[1].away.goals[0].minute",
 		"items[1].away.goals[0].addedTime",
 		"items[1].away.goals[0].kind",
+		"items[1].home.xg",
+		"items[1].away.xg",
+		"items[1].away.xgot",
 		"items[2].extraTime",
 		"items[2].home.score",
 		"items[2].home.position",
 		"items[2].home.goals",
+		"items[2].home.xg",
+		"items[2].away.xg",
 		"items[2].away.crest",
 		"items[2].away.url",
 		"items[2].tv",
@@ -216,6 +222,16 @@ func TestParseMatchProblems(t *testing.T) {
 	}
 	if msg := got["items[1].away.score"]; msg != "Required for a finished game" {
 		t.Errorf("a finished game without a score: %q", msg)
+	}
+	for path, want := range map[string]string{
+		"items[1].home.xg":   "From 0 to 20",
+		"items[1].away.xg":   "From 0 to 20",
+		"items[1].away.xgot": "Required, as the home team's is given",
+		"items[2].home.xg":   "Only for a finished game",
+	} {
+		if got[path] != want {
+			t.Errorf("%s: %q, want %q", path, got[path], want)
+		}
 	}
 }
 

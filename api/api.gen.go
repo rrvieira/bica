@@ -462,7 +462,7 @@ type Link struct {
 	URL WebURL `json:"url"`
 }
 
-// Match A football game: one to come, with its kick-off, channels, odds and the teams' places and form, or one played, with its score and scorers. Consecutive matches show as one panel: those to come under Today, then those played under Results, each grouped by competition and stage in the order sent. Its row opens its url.
+// Match A football game: one to come, with its kick-off, channels, odds and the teams' places and form, or one played, with its score, scorers, and xG and xGOT where known. Consecutive matches show as one panel: those to come under Today, then those played under Results, each grouped by competition and stage in the order sent. Its row opens its url.
 type Match struct {
 	// Away The away team.
 	Away MatchSide `json:"away"`
@@ -482,7 +482,7 @@ type Match struct {
 	// Odds A bookmaker's decimal odds on the result after 90 minutes.
 	Odds Odds `json:"odds,omitempty,omitzero"`
 
-	// Status To come (`scheduled`), played (`finished`), or not to be played when planned. Only a finished game has scores, goals, penalties, an aggregate and extra time, and it needs both scores.
+	// Status To come (`scheduled`), played (`finished`), or not to be played when planned. Only a finished game has scores, goals, penalties, an aggregate, extra time, xG and xGOT, and it needs both scores.
 	Status MatchStatus `json:"status"`
 
 	// Tv The channels showing it, e.g. "SportTV 1".
@@ -493,7 +493,7 @@ type Match struct {
 	URL WebURL `json:"url,omitempty,omitzero"`
 }
 
-// MatchStatus To come (`scheduled`), played (`finished`), or not to be played when planned. Only a finished game has scores, goals, penalties, an aggregate and extra time, and it needs both scores.
+// MatchStatus To come (`scheduled`), played (`finished`), or not to be played when planned. Only a finished game has scores, goals, penalties, an aggregate, extra time, xG and xGOT, and it needs both scores.
 type MatchStatus string
 
 // MatchType defines model for Match.Type.
@@ -529,6 +529,12 @@ type MatchSide struct {
 
 	// URL Its page, which the panel opens from its name and crest.
 	URL WebURL `json:"url,omitempty,omitzero"`
+
+	// Xg Its expected goals (xG) in a finished game, e.g. 2.41: given for both teams, or neither. Shown with two decimals, as a bar of each team's share.
+	Xg *float64 `json:"xg,omitempty"`
+
+	// Xgot Its expected goals on target (xGOT) in a finished game, e.g. 2.88: given for both teams, or neither. Shown as `xg` is.
+	Xgot *float64 `json:"xgot,omitempty"`
 }
 
 // MatchSideForm defines model for MatchSide.Form.

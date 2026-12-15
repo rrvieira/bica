@@ -294,10 +294,10 @@ export interface Story {
   createdAt?: string;
 }
 
-/** A football game: one to come, with its kick-off, channels, odds and the teams' places and form, or one played, with its score and scorers. Consecutive matches show as one panel: those to come under Today, then those played under Results, each grouped by competition and stage in the order sent. Its row opens its url. */
+/** A football game: one to come, with its kick-off, channels, odds and the teams' places and form, or one played, with its score, scorers, and xG and xGOT where known. Consecutive matches show as one panel: those to come under Today, then those played under Results, each grouped by competition and stage in the order sent. Its row opens its url. */
 export interface Match {
   type: "match";
-  /** To come (`scheduled`), played (`finished`), or not to be played when planned. Only a finished game has scores, goals, penalties, an aggregate and extra time, and it needs both scores. */
+  /** To come (`scheduled`), played (`finished`), or not to be played when planned. Only a finished game has scores, goals, penalties, an aggregate, extra time, xG and xGOT, and it needs both scores. */
   status: "scheduled" | "finished" | "postponed" | "cancelled";
   /**
    * When it starts, or started. Shown as the time of day, with the weekday when not of the digest's day.
@@ -381,6 +381,20 @@ export interface MatchSide {
    * @maxItems 30
    */
   goals?: Goal[];
+  /**
+   * Its expected goals (xG) in a finished game, e.g. 2.41: given for both teams, or neither. Shown with two decimals, as a bar of each team's share.
+   * @format double
+   * @min 0
+   * @max 20
+   */
+  xg?: number;
+  /**
+   * Its expected goals on target (xGOT) in a finished game, e.g. 2.88: given for both teams, or neither. Shown as `xg` is.
+   * @format double
+   * @min 0
+   * @max 20
+   */
+  xgot?: number;
 }
 
 /** A goal, shown as "Samu 85’", a player's goals together: "Victor Froholdt 39’, 48’". */

@@ -41,16 +41,17 @@
       "competition": { "name": "Liga Portugal", "stage": "Jornada 13" },
       "home": {
         "name": "FC Ribeira", "crest": "sample:crest/9", "url": "https://example.com/equipas/fc-ribeira", "score": 2,
-        "goals": [{ "player": "Tiago Moura", "minute": 61 }, { "player": "André Pires", "minute": 84, "kind": "penalty" }]
+        "goals": [{ "player": "Tiago Moura", "minute": 61 }, { "player": "André Pires", "minute": 84, "kind": "penalty" }],
+        "xg": 1.84, "xgot": 2.11
       },
-      "away": { "name": "Atlético da Serra", "crest": "sample:crest/10", "url": "https://example.com/equipas/atletico-da-serra", "score": 0 },
+      "away": { "name": "Atlético da Serra", "crest": "sample:crest/10", "url": "https://example.com/equipas/atletico-da-serra", "score": 0, "xg": 0.62, "xgot": 0.35 },
       "url": "https://example.com/jogos/ribeira-serra"
     },
     {
       "type": "match", "status": "finished", "kickoff": "2026-12-01T17:30:00Z",
       "competition": { "name": "Serie A", "stage": "Jornada 14" },
-      "home": { "name": "Atletico Lagunare", "crest": "sample:crest/11", "score": 0 },
-      "away": { "name": "Virtus Collina", "crest": "sample:crest/12", "score": 0 }
+      "home": { "name": "Atletico Lagunare", "crest": "sample:crest/11", "score": 0, "xg": 0.71, "xgot": 0 },
+      "away": { "name": "Virtus Collina", "crest": "sample:crest/12", "score": 0, "xg": 0.94, "xgot": 0.48 }
     },
     {
       "type": "match", "status": "finished", "kickoff": "2026-12-01T19:45:00Z", "extraTime": true,
@@ -73,9 +74,10 @@
           { "player": "Iker Ruiz", "minute": 12, "kind": "penalty" },
           { "player": "Iker Ruiz", "minute": 64 },
           { "player": "Marco Sena", "minute": 90, "addedTime": 3 }
-        ]
+        ],
+        "xg": 2.37, "xgot": 2.95
       },
-      "away": { "name": "FC Rheinstadt", "crest": "sample:crest/16", "score": 1, "aggregate": 3, "goals": [{ "player": "Hugo Lambert", "minute": 40 }] }
+      "away": { "name": "FC Rheinstadt", "crest": "sample:crest/16", "score": 1, "aggregate": 3, "goals": [{ "player": "Hugo Lambert", "minute": 40 }], "xg": 1.15, "xgot": 1.02 }
     },
     {
       "type": "article",

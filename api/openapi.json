@@ -1079,7 +1079,7 @@
       },
       "Match": {
         "type": "object",
-        "description": "A football game: one to come, with its kick-off, channels, odds and the teams' places and form, or one played, with its score and scorers. Consecutive matches show as one panel: those to come under Today, then those played under Results, each grouped by competition and stage in the order sent. Its row opens its url.",
+        "description": "A football game: one to come, with its kick-off, channels, odds and the teams' places and form, or one played, with its score, scorers, and xG and xGOT where known. Consecutive matches show as one panel: those to come under Today, then those played under Results, each grouped by competition and stage in the order sent. Its row opens its url.",
         "required": [
           "type",
           "status",
@@ -1104,7 +1104,7 @@
               "postponed",
               "cancelled"
             ],
-            "description": "To come (`scheduled`), played (`finished`), or not to be played when planned. Only a finished game has scores, goals, penalties, an aggregate and extra time, and it needs both scores."
+            "description": "To come (`scheduled`), played (`finished`), or not to be played when planned. Only a finished game has scores, goals, penalties, an aggregate, extra time, xG and xGOT, and it needs both scores."
           },
           "kickoff": {
             "type": "string",
@@ -1229,6 +1229,22 @@
               "$ref": "#/components/schemas/Goal"
             },
             "description": "The goals it was given, in the order scored. An own goal is listed under the team it counted for."
+          },
+          "xg": {
+            "type": "number",
+            "format": "double",
+            "minimum": 0,
+            "maximum": 20,
+            "description": "Its expected goals (xG) in a finished game, e.g. 2.41: given for both teams, or neither. Shown with two decimals, as a bar of each team's share.",
+            "x-go-type-skip-optional-pointer": false
+          },
+          "xgot": {
+            "type": "number",
+            "format": "double",
+            "minimum": 0,
+            "maximum": 20,
+            "description": "Its expected goals on target (xGOT) in a finished game, e.g. 2.88: given for both teams, or neither. Shown as `xg` is.",
+            "x-go-type-skip-optional-pointer": false
           }
         }
       },

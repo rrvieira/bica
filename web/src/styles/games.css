@@ -10,6 +10,7 @@
   --game-loss: #c2302f;
   --game-form-text: #ffffff;
   --game-off: #c2302f;
+  --game-share: #c3ccd7;
 
   margin: 0 0 18px;
   background: var(--surface);
@@ -28,6 +29,7 @@
     --game-loss: #ff6b6a;
     --game-form-text: #0c1a2e;
     --game-off: #ff6b6a;
+    --game-share: #3a4552;
   }
 }
 
@@ -301,6 +303,59 @@ a.game-centre:hover .game-time {
   font-weight: 600;
   line-height: 1.4;
   text-align: center;
+}
+
+/* xG and xGOT: each team's number at its edge, the name on the centre's
+   axis, and a bar of each team's share under them, the larger in the
+   accent (the user's pick of three, 2026-12-15). */
+.game-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.game-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.game-stat-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  column-gap: 0.6em;
+  margin: 0;
+}
+
+.game-stat-value {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.game-stat-value:last-child {
+  text-align: right;
+}
+
+.game-stat-bar {
+  display: flex;
+  gap: 2px;
+  height: 4px;
+}
+
+.game-stat-share {
+  flex-basis: 0;
+  min-width: 0;
+  background: var(--game-share);
+  border-radius: 2px;
+}
+
+.game-stat-share.lead {
+  background: var(--accent);
 }
 
 @media (min-width: 600px) {

@@ -194,8 +194,8 @@ function GameOdds({ odds, home, away }: { odds: Odds; home: string; away: string
   )
 }
 
-/** A game played: the score between the teams, the winner in bold, and who
- *  scored under each. */
+/** A game played: the score between the teams, the winner in bold, who
+ *  scored under each, and its xG and xGOT where known. */
 function Result({ game: g, id, found }: { game: Match; id: string; found: boolean }) {
   const winner = winnerOf(g)
   const pens = g.home.penalties !== undefined && g.away.penalties !== undefined
@@ -219,7 +219,48 @@ function Result({ game: g, id, found }: { game: Match; id: string; found: boolea
         </div>
       )}
       {note && <p className="game-note">{note}</p>}
+      <Expected game={g} />
     </Row>
+  )
+}
+
+/** The game's xG and xGOT, each given for both teams or neither. */
+function Expected({ game: g }: { game: Match }) {
+  const stats = [
+    { name: 'xG', title: 'Expected goals', home: g.home.xg, away: g.away.xg },
+    { name: 'xGOT', title: 'Expected goals on target', home: g.home.xgot, away: g.away.xgot },
+  ].filter((s) => s.home !== undefined && s.away !== undefined)
+  if (stats.length === 0) return null
+  return (
+    <div className="game-stats">
+      {stats.map((s) => (
+        <Stat key={s.name} {...s} home={s.home!} away={s.away!} homeName={g.home.name} awayName={g.away.name} />
+      ))}
+    </div>
+  )
+}
+
+/** A number of both teams: each team's at its side, its name between them,
+ *  and under them a bar of each team's share, the larger in the accent. */
+function Stat({ name, title, home, away, homeName, awayName }: { name: string; title: string; home: number; away: number; homeName: string; awayName: string }) {
+  const total = home + away
+  const lead = (v: number, other: number) => (total > 0 && v >= other ? ' lead' : '')
+  // Percentages: grow factors that add up to under 1, as 0.00 and 0.48 do,
+  // would leave part of the bar empty.
+  const share = (v: number) => (total > 0 ? (100 * v) / total : 50)
+  return (
+    <div className="game-stat" title={`${title}: ${homeName} ${home.toFixed(2)}, ${awayName} ${away.toFixed(2)}`}>
+      <p className="game-stat-line">
+        <span className="game-stat-value">{home.toFixed(2)}</span>
+        <span>{name}</span>
+        <span className="game-stat-value">{away.toFixed(2)}</span>
+      </p>
+      {/* Two zeros share the bar evenly, neither leading. */}
+      <span className="game-stat-bar" aria-hidden>
+        <span className={`game-stat-share${lead(home, away)}`} style={{ flexGrow: share(home) }} />
+        <span className={`game-stat-share${lead(away, home)}`} style={{ flexGrow: share(away) }} />
+      </span>
+    </div>
   )
 }
 

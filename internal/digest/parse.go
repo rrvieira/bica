@@ -29,6 +29,7 @@ const (
 
 	maxMinute    = 130 // extra time's last, with room
 	maxAddedTime = 30
+	maxXG        = 20 // a team's xG or xGOT; a record is some 7
 
 	maxName    = 100  // names, handles, sources, flairs, section titles
 	maxTitle   = 500  // titles, link titles, locations
@@ -321,8 +322,10 @@ func checkItem(c *checker, path string, item any) {
 		c.text(path+".competition.stage", &it.Competition.Stage, false, maxName)
 		c.side(path+".home", &it.Home, it.Status)
 		c.side(path+".away", &it.Away, it.Status)
-		c.pair(path, "penalties", it.Home.Penalties, it.Away.Penalties)
-		c.pair(path, "aggregate", it.Home.Aggregate, it.Away.Aggregate)
+		c.pair(path, "penalties", it.Home.Penalties != nil, it.Away.Penalties != nil)
+		c.pair(path, "aggregate", it.Home.Aggregate != nil, it.Away.Aggregate != nil)
+		c.pair(path, "xg", it.Home.Xg != nil, it.Away.Xg != nil)
+		c.pair(path, "xgot", it.Home.Xgot != nil, it.Away.Xgot != nil)
 		if it.ExtraTime && it.Status.Valid() && it.Status != api.MatchStatusFinished {
 			c.p.Add(path+".extraTime", "Only for a finished game")
 		}
@@ -398,6 +401,18 @@ func (c *checker) side(path string, s *api.MatchSide, status api.MatchStatus) {
 	if status == api.MatchStatusFinished && s.Score == nil {
 		c.p.Add(path+".score", "Required for a finished game")
 	}
+	for _, x := range []struct {
+		field string
+		v     *float64
+	}{{"xg", s.Xg}, {"xgot", s.Xgot}} {
+		switch {
+		case x.v == nil:
+		case !played:
+			c.p.Add(path+"."+x.field, "Only for a finished game")
+		case *x.v < 0 || *x.v > maxXG:
+			c.p.Add(path+"."+x.field, fmt.Sprintf("From 0 to %d", maxXG))
+		}
+	}
 	switch {
 	case len(s.Goals) > 0 && !played:
 		c.p.Add(path+".goals", "Only for a finished game")
@@ -419,12 +434,13 @@ func (c *checker) side(path string, s *api.MatchSide, status api.MatchStatus) {
 	}
 }
 
-// pair checks a number of a game given for both its teams, or neither.
-func (c *checker) pair(path, field string, home, away *int) {
+// pair checks a number of a game given for both its teams, or neither:
+// whether each team's is.
+func (c *checker) pair(path, field string, home, away bool) {
 	switch {
-	case home == nil && away != nil:
+	case !home && away:
 		c.p.Add(path+".home."+field, "Required, as the away team's is given")
-	case home != nil && away == nil:
+	case home && !away:
 		c.p.Add(path+".away."+field, "Required, as the home team's is given")
 	}
 }
